@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import com.movtery.zalithlauncher.ui.screens.canNavigateBack
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
@@ -174,7 +175,8 @@ fun DownloadScreen(
             ) {
                 com.movtery.zalithlauncher.ui.components.MinecraftButton(
                     onClick = {
-                        backScreenViewModel.mainScreen.navigateTo(NormalNavKey.LauncherMain)
+                        if (canNavigateBack(key.backStack)) onBack(key.backStack)
+                        else onBack(backScreenViewModel.mainScreen.backStack)
                     },
                     style = com.movtery.zalithlauncher.ui.components.MinecraftButtonStyle.STONE,
                     text = "< BACK",

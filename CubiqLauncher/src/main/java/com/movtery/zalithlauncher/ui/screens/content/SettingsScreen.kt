@@ -18,6 +18,8 @@
 
 package com.movtery.zalithlauncher.ui.screens.content
 
+import androidx.compose.ui.unit.sp
+import com.movtery.zalithlauncher.ui.screens.canNavigateBack
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,14 +88,29 @@ fun SettingsScreen(
     ) { isVisible ->
 
         Row(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxHeight()) {
+                com.movtery.zalithlauncher.ui.components.MinecraftButton(
+                    onClick = {
+                        if (canNavigateBack(key.backStack)) onBack(key.backStack)
+                        else onBack(backStackViewModel.mainScreen.backStack)
+                    },
+                    style = com.movtery.zalithlauncher.ui.components.MinecraftButtonStyle.STONE,
+                    text = "< BACK",
+                    fontSize = 12.sp,
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .width(96.dp)
+                        .height(36.dp)
+                )
             TabMenu(
-                modifier = Modifier.fillMaxHeight(),
+                modifier = Modifier.weight(1f),
                 isVisible = isVisible,
                 settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
                 navigateTo = { settingKey ->
                     key.backStack.navigateOnce(settingKey)
                 }
             )
+            }
             NavigationUI(
                 key = key,
                 mainScreenKey = backStackViewModel.mainScreen.currentKey,
