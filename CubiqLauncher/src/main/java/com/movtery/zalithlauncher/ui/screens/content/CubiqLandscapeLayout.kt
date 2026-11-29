@@ -79,6 +79,7 @@ import com.movtery.zalithlauncher.ui.screens.content.minecraft.MinecraftNewsScre
 import com.movtery.zalithlauncher.ui.screens.content.minecraft.MinecraftProfileScreen
 import com.movtery.zalithlauncher.ui.screens.content.minecraft.MinecraftSkinsScreen
 import com.movtery.zalithlauncher.ui.screens.content.minecraft.MinecraftPatchNotesScreen
+import com.movtery.zalithlauncher.game.starling.StarlingBridge
 import com.movtery.zalithlauncher.ui.screens.NestedNavKey
 import com.movtery.zalithlauncher.ui.theme.MinecraftFontFamily
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -249,6 +250,17 @@ fun LandscapeLauncherLayout(
                     iconRes = R.drawable.block_redstone,
                     isActive = false,
                     onClick = { backStackViewModel.mainScreen.navigateTo(NestedNavKey.Settings()) }
+                )
+                val starlingContext = LocalContext.current
+                LandscapeNavButton(
+                    label = "Starling",
+                    iconRes = R.drawable.ic_play_arrow_filled,
+                    isActive = false,
+                    onClick = {
+                        if (!StarlingBridge.launch(starlingContext)) {
+                            Toast.makeText(starlingContext, starlingContext.getString(R.string.starling_not_installed), Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 )
             }
         }

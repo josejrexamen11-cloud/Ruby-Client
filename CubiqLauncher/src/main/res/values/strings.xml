@@ -1525,4 +1525,5 @@
     <string name="guide_tip_finish">Tap any blank area to finish the guide</string>
     <string name="saves_manage_starling">Open in Starling</string>
     <string name="saves_manage_starling_failed">Starling is not installed, or could not open this world</string>
+    <string name="starling_not_installed">Starling is not installed</string>
 </resources>

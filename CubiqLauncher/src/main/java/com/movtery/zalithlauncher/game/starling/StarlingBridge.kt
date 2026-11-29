@@ -33,6 +33,17 @@ object StarlingBridge {
         false
     }
 
+    /** Opens Starling on its own, without a world. @return false when it is not installed. */
+    fun launch(context: Context): Boolean {
+        val intent = context.packageManager.getLaunchIntentForPackage(PACKAGE) ?: return false
+        return try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
     /**
      * Zips [saveDir] into the cache and opens it with Starling.
      * @return false when Starling is missing, the zip failed or Starling could not be opened.
