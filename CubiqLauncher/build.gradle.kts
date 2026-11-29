@@ -326,7 +326,7 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
 }
 
-val starlingVersion = "0.8.0"
+val starlingVersion = "0.9.0"
 val starlingApk = layout.buildDirectory.file("starling/starling-$starlingVersion-arm64-v8a.apk")
 
 val fetchStarling by tasks.registering {
