@@ -79,6 +79,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.widget.Toast
+import com.movtery.zalithlauncher.game.starling.StarlingBridge
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -725,6 +727,11 @@ private fun SaveItemLayout(
                     },
                     onDeleteClick = {
                         updateOperation(SavesOperation.DeleteSave(saveData))
+                    },
+                    onStarlingClick = {
+                        if (!StarlingBridge.sendSave(context, saveData.saveFile)) {
+                            Toast.makeText(context, context.getString(R.string.saves_manage_starling_failed), Toast.LENGTH_SHORT).show()
+                        }
                     }
                 )
             }
@@ -848,10 +855,13 @@ private fun SaveOperationMenu(
     onQuickPlayClick: () -> Unit = {},
     onRenameClick: () -> Unit = {},
     onBackupClick: () -> Unit = {},
-    onDeleteClick: () -> Unit = {}
+    onDeleteClick: () -> Unit = {},
+    onStarlingClick: () -> Unit = {}
 ) {
     Row {
         var menuExpanded by remember { mutableStateOf(false) }
+        val context = LocalContext.current
+        val starlingInstalled = remember(context) { StarlingBridge.isInstalled(context) }
 
         IconButton(
             modifier = Modifier.size(buttonSize),
@@ -920,6 +930,21 @@ private fun SaveOperationMenu(
                 },
                 onClick = {
                     onBackupClick()
+                    menuExpanded = false
+                }
+            )
+            DropdownMenuItem(
+                enabled = saveValid && starlingInstalled,
+                text = { Text(text = stringResource(R.string.saves_manage_starling)) },
+                leadingIcon = {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        painter = painterResource(R.drawable.ic_play_arrow_filled),
+                        contentDescription = stringResource(R.string.saves_manage_starling)
+                    )
+                },
+                onClick = {
+                    onStarlingClick()
                     menuExpanded = false
                 }
             )

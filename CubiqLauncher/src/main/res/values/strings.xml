@@ -1523,4 +1523,6 @@
     <string name="guide_tip_blank">Tap any blank area to continue to the next step</string>
     <!-- Next-step hint shown near a screen corner during the final guide step; tapping any blank area finishes the whole guide -->
     <string name="guide_tip_finish">Tap any blank area to finish the guide</string>
+    <string name="saves_manage_starling">Open in Starling</string>
+    <string name="saves_manage_starling_failed">Starling is not installed, or could not open this world</string>
 </resources>
