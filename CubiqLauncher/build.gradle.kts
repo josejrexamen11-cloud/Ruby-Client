@@ -118,8 +118,8 @@ android {
     }
 
     // Starling's game library and assets, fetched from its release at build time (arm64 only).
-    sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("starling/jniLibs"))
-    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("starling/assets"))
+    sourceSets["main"].jniLibs.directories.add(layout.buildDirectory.dir("starling/jniLibs").get().asFile.path)
+    sourceSets["main"].assets.directories.add(layout.buildDirectory.dir("starling/assets").get().asFile.path)
 
     packaging {
         jniLibs {
