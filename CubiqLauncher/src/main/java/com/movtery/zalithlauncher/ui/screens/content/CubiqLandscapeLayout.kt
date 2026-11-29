@@ -253,7 +253,7 @@ fun LandscapeLauncherLayout(
                 )
                 val starlingContext = LocalContext.current
                 LandscapeNavButton(
-                    label = "Starling",
+                    label = "Play Starling",
                     iconRes = R.drawable.ic_play_arrow_filled,
                     isActive = false,
                     onClick = {
