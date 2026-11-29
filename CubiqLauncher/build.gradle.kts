@@ -117,6 +117,10 @@ android {
         }
     }
 
+    // Starling's game library and assets, fetched from its release at build time (arm64 only).
+    sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("starling/jniLibs"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("starling/assets"))
+
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -319,4 +323,39 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
+}
+
+val starlingVersion = "0.8.0"
+val starlingApk = layout.buildDirectory.file("starling/starling-$starlingVersion-arm64-v8a.apk")
+
+val fetchStarling by tasks.registering {
+    outputs.file(starlingApk)
+    doLast {
+        val out = starlingApk.get().asFile
+        if (!out.exists()) {
+            out.parentFile.mkdirs()
+            java.net.URI("https://github.com/starling-client/starling/releases/download/v$starlingVersion/starling-$starlingVersion-arm64-v8a.apk")
+                .toURL().openStream().use { input -> out.outputStream().use { input.copyTo(it) } }
+        }
+    }
+}
+
+val unpackStarling by tasks.registering(Copy::class) {
+    dependsOn(fetchStarling)
+    from(zipTree(starlingApk)) {
+        include("lib/arm64-v8a/*.so")
+        eachFile { path = name }
+        into("jniLibs/arm64-v8a")
+    }
+    from(zipTree(starlingApk)) {
+        include("assets/**")
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("starling"))
+}
+
+afterEvaluate {
+    tasks.matching { it.name.matches(Regex("merge.*(JniLibFolders|Assets)")) }.configureEach {
+        dependsOn(unpackStarling)
+    }
 }
