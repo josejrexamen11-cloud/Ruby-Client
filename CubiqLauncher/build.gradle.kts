@@ -1,3 +1,4 @@
+import java.net.URI
 import com.android.build.api.variant.FilterConfiguration.FilterType.ABI
 import com.android.build.api.variant.impl.VariantOutputImpl
 import com.android.build.gradle.tasks.MergeSourceSetFolders
@@ -334,7 +335,7 @@ val fetchStarling by tasks.registering {
         val out = starlingApk.get().asFile
         if (!out.exists()) {
             out.parentFile.mkdirs()
-            java.net.URI("https://github.com/starling-client/starling/releases/download/v$starlingVersion/starling-$starlingVersion-arm64-v8a.apk")
+            URI("https://github.com/starling-client/starling/releases/download/v$starlingVersion/starling-$starlingVersion-arm64-v8a.apk")
                 .toURL().openStream().use { input -> out.outputStream().use { input.copyTo(it) } }
         }
     }
