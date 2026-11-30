@@ -120,6 +120,7 @@ import com.movtery.zalithlauncher.ui.control.hotbarPercentage
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.ui.control.mouse.SwitchableMouseLayout
 import com.movtery.zalithlauncher.ui.screens.game.elements.DraggableGameBall
+import com.movtery.zalithlauncher.fastclient.FastClientHud
 import com.movtery.zalithlauncher.ui.screens.game.elements.ForceCloseOperation
 import com.movtery.zalithlauncher.ui.screens.game.elements.GameMenuSubscreen
 import com.movtery.zalithlauncher.ui.screens.game.elements.GamepadModePromptDialog
@@ -816,6 +817,7 @@ fun GameScreen(
                     }
                 )
             }
+            FastClientHud(modifier = Modifier.align(Alignment.TopStart))
         }
 
         var userDismissedLoadingDialog by remember { mutableStateOf(false) }
