@@ -35,6 +35,7 @@ object FastClientModules {
     private val clickTimes = ConcurrentLinkedDeque<Long>()
     private const val CPS_WINDOW_MS = 1000L
     private const val PING_INTERVAL_MS = 3000L
+    private const val MOUSE_BASE = -1000
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var pingJob: Job? = null
@@ -47,10 +48,21 @@ object FastClientModules {
 
     @JvmStatic
     fun onMouse(button: Int, isDown: Boolean) {
-        if (!isDown) return
-        clickTimes.addLast(System.currentTimeMillis())
-        trimClicks()
+        val code = MOUSE_BASE - button
+        if (isDown) {
+            pressedKeys.add(code)
+            clickTimes.addLast(System.currentTimeMillis())
+            trimClicks()
+        } else {
+            pressedKeys.remove(code)
+        }
     }
+
+    /** True while the given key or mouse code is held (mouse buttons use [mouseCode]). */
+    fun isHeld(code: Int): Boolean = pressedKeys.contains(code)
+
+    /** Internal code for a mouse button, kept apart from keyboard keycodes. */
+    fun mouseCode(button: Int): Int = MOUSE_BASE - button
 
     /** Called when a game starts with a server address; pass null to stop pinging. */
     fun setServer(address: String?) {

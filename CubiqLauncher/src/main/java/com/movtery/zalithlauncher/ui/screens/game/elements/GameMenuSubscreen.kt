@@ -226,16 +226,6 @@ private fun GameActionContent(
         contentPadding = PaddingValues(all = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //强制关闭
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(R.string.game_button_force_close),
-                onClick = onForceClose,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
         //Mod Menu (Moon Client)
         item {
             var showModMenu by remember { mutableStateOf(false) }
@@ -249,6 +239,16 @@ private fun GameActionContent(
             if (showModMenu) {
                 ModMenuDialog(onDismiss = { showModMenu = false })
             }
+        }
+        //强制关闭
+        item {
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_button_force_close),
+                onClick = onForceClose,
+                color = color,
+                contentColor = contentColor,
+            )
         }
         //日志输出
         item {
