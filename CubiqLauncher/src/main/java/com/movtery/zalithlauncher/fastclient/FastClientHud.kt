@@ -19,7 +19,8 @@ import kotlinx.coroutines.delay
 fun FastClientHud(modifier: Modifier = Modifier) {
     val keystrokes = FastClientModules.keystrokesEnabled
     val cps = FastClientModules.cpsEnabled
-    if (!keystrokes && !cps) return
+    val ping = FastClientModules.pingEnabled
+    if (!keystrokes && !cps && !ping) return
 
     // Redraws roughly every 100 ms so held keys and CPS stay current.
     val tick by produceState(initialValue = 0L) {
@@ -35,6 +36,15 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                 val held = FastClientModules.pressedKeysSnapshot()
                 Text(
                     text = if (held.isEmpty()) "" else held.joinToString(" ") { keyLabel(it) },
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    modifier = Modifier.background(Color(0x88000000)).padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+            if (ping) {
+                val ms = FastClientModules.pingMs
+                Text(
+                    text = if (ms == null) "Ping: --" else "Ping: ${ms}ms",
                     color = Color.White,
                     fontSize = 14.sp,
                     modifier = Modifier.background(Color(0x88000000)).padding(horizontal = 6.dp, vertical = 2.dp)

@@ -3,20 +3,41 @@ package com.movtery.zalithlauncher.fastclient
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.movtery.zalithlauncher.game.version.multiplayer.pingServer
+import com.movtery.zalithlauncher.game.version.multiplayer.resolve
+import com.movtery.zalithlauncher.utils.network.ServerAddress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedDeque
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
- * Moon Client in-game modules: keystroke overlay and CPS counter.
- * Input events are fed in from [org.lwjgl.glfw.CallbackBridge].
+ * Moon Client in-game modules: Keystrokes, CPS and Ping.
+ * Input events are fed in from [org.lwjgl.glfw.CallbackBridge],
+ * the server address from [com.movtery.zalithlauncher.game.launch.LaunchArgs].
  */
 object FastClientModules {
     var keystrokesEnabled by mutableStateOf(true)
     var cpsEnabled by mutableStateOf(true)
+    var pingEnabled by mutableStateOf(true)
+
+    /** Latest ping to the joined server in milliseconds, or null if unknown. */
+    var pingMs by mutableStateOf<Long?>(null)
+        private set
 
     private val pressedKeys: MutableSet<Int> = ConcurrentHashMap.newKeySet()
     private val clickTimes = ConcurrentLinkedDeque<Long>()
     private const val CPS_WINDOW_MS = 1000L
+    private const val PING_INTERVAL_MS = 3000L
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var pingJob: Job? = null
+    @Volatile private var serverAddress: String? = null
 
     @JvmStatic
     fun onKey(keycode: Int, isDown: Boolean) {
@@ -28,6 +49,28 @@ object FastClientModules {
         if (!isDown) return
         clickTimes.addLast(System.currentTimeMillis())
         trimClicks()
+    }
+
+    /** Called when a game starts with a server address; pass null to stop pinging. */
+    fun setServer(address: String?) {
+        serverAddress = address
+        pingJob?.cancel()
+        pingJob = null
+        pingMs = null
+        if (address.isNullOrBlank()) return
+        pingJob = scope.launch {
+            while (isActive) {
+                if (pingEnabled) {
+                    pingMs = try {
+                        val resolved = ServerAddress.parse(address).resolve()
+                        pingServer(resolved, timeoutMillis = 3000L).pingMs
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+                delay(PING_INTERVAL_MS)
+            }
+        }
     }
 
     /** Currently held keycodes, sorted for a stable display order. */

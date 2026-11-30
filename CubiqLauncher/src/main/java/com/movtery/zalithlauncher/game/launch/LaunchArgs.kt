@@ -129,6 +129,7 @@ class LaunchArgs(
         address: String,
         quickPlay: VersionInfo.QuickPlay
     ) {
+        com.movtery.zalithlauncher.fastclient.FastClientModules.setServer(address)
         runCatching {
             ServerAddress.parse(address)
         }.onFailure {

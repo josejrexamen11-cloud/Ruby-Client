@@ -31,6 +31,11 @@ fun ModMenuDialog(onDismiss: () -> Unit) {
                     checked = FastClientModules.cpsEnabled,
                     onCheckedChange = { FastClientModules.cpsEnabled = it }
                 )
+                ModuleRow(
+                    name = "Ping",
+                    checked = FastClientModules.pingEnabled,
+                    onCheckedChange = { FastClientModules.pingEnabled = it }
+                )
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
