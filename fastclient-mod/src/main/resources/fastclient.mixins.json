@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.moonclient.fastclient.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [],
+  "injectors": { "defaultRequire": 1 }
+}

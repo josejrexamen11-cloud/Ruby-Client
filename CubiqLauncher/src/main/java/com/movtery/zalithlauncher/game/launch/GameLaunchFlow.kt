@@ -188,7 +188,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
                 title = androidText(R.string.launch_check_mods),
                 dispatcher = Dispatchers.IO
             ) { task ->
-                val patchedManifest = checkMods(version)
+                val patchedManifest = checkMods(context, version)
                 val manifest = patchedManifest ?: VersionInfoParser(version).setInheriting().build()
                 val manifestString = GSON.toJson(manifest)
 
@@ -310,8 +310,9 @@ class GameLaunchFlow(scope: CoroutineScope) {
      * 扫描模组列表并开启对应功能
      * @return 经过补丁的游戏清单，为 null 则表示没什么补丁
      */
-    private suspend fun checkMods(version: Version): GameManifest? {
+    private suspend fun checkMods(context: Context, version: Version): GameManifest? {
         val modsDir = VersionFolders.MOD.getDir(version.getGameDir())
+        com.movtery.zalithlauncher.fastclient.FastClientModInstaller.installIfMissing(context, modsDir)
         val mods = AllModReader(modsDir).readAllLocals()
 
         if (mods.any { it.id == "touchcontroller" && it.file.isEnabled() }) {
