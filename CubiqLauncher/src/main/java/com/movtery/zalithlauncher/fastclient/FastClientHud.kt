@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.lwjgl.glfw.CallbackBridge
 
 /** On-screen readout for the Keystrokes and CPS modules. Draws nothing when both are off. */
 @Composable
@@ -20,7 +21,8 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     val keystrokes = FastClientModules.keystrokesEnabled
     val cps = FastClientModules.cpsEnabled
     val ping = FastClientModules.pingEnabled
-    if (!keystrokes && !cps && !ping) return
+    val fps = FastClientModules.fpsEnabled
+    if (!keystrokes && !cps && !ping && !fps) return
 
     // Redraws roughly every 100 ms so held keys and CPS stay current.
     val tick by produceState(initialValue = 0L) {
@@ -36,6 +38,14 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                 val held = FastClientModules.pressedKeysSnapshot()
                 Text(
                     text = if (held.isEmpty()) "" else held.joinToString(" ") { keyLabel(it) },
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    modifier = Modifier.background(Color(0x88000000)).padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+            if (fps) {
+                Text(
+                    text = "FPS: ${CallbackBridge.getCurrentFps()}",
                     color = Color.White,
                     fontSize = 14.sp,
                     modifier = Modifier.background(Color(0x88000000)).padding(horizontal = 6.dp, vertical = 2.dp)

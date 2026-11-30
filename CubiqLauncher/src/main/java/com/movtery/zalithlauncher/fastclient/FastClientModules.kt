@@ -17,7 +17,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * Moon Client in-game modules: Keystrokes, CPS and Ping.
+ * Moon Client in-game modules: Keystrokes, CPS, Ping and FPS.
  * Input events are fed in from [org.lwjgl.glfw.CallbackBridge],
  * the server address from [com.movtery.zalithlauncher.game.launch.LaunchArgs].
  */
@@ -25,6 +25,7 @@ object FastClientModules {
     var keystrokesEnabled by mutableStateOf(true)
     var cpsEnabled by mutableStateOf(true)
     var pingEnabled by mutableStateOf(true)
+    var fpsEnabled by mutableStateOf(true)
 
     /** Latest ping to the joined server in milliseconds, or null if unknown. */
     var pingMs by mutableStateOf<Long?>(null)

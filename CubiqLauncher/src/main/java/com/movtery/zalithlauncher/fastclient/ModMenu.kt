@@ -36,6 +36,11 @@ fun ModMenuDialog(onDismiss: () -> Unit) {
                     checked = FastClientModules.pingEnabled,
                     onCheckedChange = { FastClientModules.pingEnabled = it }
                 )
+                ModuleRow(
+                    name = "FPS",
+                    checked = FastClientModules.fpsEnabled,
+                    onCheckedChange = { FastClientModules.fpsEnabled = it }
+                )
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
