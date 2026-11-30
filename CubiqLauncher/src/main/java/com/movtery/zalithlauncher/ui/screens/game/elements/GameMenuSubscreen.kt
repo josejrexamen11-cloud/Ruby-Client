@@ -47,6 +47,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.movtery.zalithlauncher.fastclient.ModMenuDialog
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -232,6 +235,20 @@ private fun GameActionContent(
                 color = color,
                 contentColor = contentColor,
             )
+        }
+        //Mod Menu (Moon Client)
+        item {
+            var showModMenu by remember { mutableStateOf(false) }
+            MenuTextButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = "Mod Menu",
+                onClick = { showModMenu = true },
+                color = color,
+                contentColor = contentColor,
+            )
+            if (showModMenu) {
+                ModMenuDialog(onDismiss = { showModMenu = false })
+            }
         }
         //日志输出
         item {
