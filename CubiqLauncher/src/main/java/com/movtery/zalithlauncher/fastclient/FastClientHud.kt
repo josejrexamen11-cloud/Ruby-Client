@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.lwjgl.glfw.CallbackBridge
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 
 private const val KEY_W = 87   // GLFW code for 'W'
@@ -50,6 +53,9 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     val ping = FastClientModules.pingEnabled
     val fps = FastClientModules.fpsEnabled
     val editing = FastClientModules.hudEditing
+    val clock = FastClientModules.clockEnabled
+    val battery = FastClientModules.batteryEnabled
+    val ram = FastClientModules.ramEnabled
 
     remember { FastClientModules.ensureHudPositionLoaded() }
 
@@ -61,7 +67,7 @@ fun FastClientHud(modifier: Modifier = Modifier) {
         }
     }
 
-    if (!keystrokes && !cps && !ping && !fps && !editing) return
+    if (!keystrokes && !cps && !ping && !fps && !clock && !battery && !ram && !editing) return
 
     key(tick) {
         val dragModifier: Modifier = if (editing) {
@@ -102,6 +108,16 @@ fun FastClientHud(modifier: Modifier = Modifier) {
             }
             if (cps) {
                 Readout("CPS: ${FastClientModules.currentCps()}")
+            }
+            if (clock) {
+                Readout(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()))
+            }
+            if (battery) {
+                val pct = FastClientModules.batteryPercent()
+                Readout(if (pct == null) "Battery: --" else "Battery: $pct%")
+            }
+            if (ram) {
+                Readout("RAM: ${FastClientModules.ramUsedMb()} MB")
             }
             if (editing) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

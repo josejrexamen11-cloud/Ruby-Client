@@ -40,6 +40,7 @@ private data class ModuleEntry(
 /** Lunar-style module panel: dark card, tiles per module, tap a tile to switch it on or off. */
 @Composable
 fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
+    FastClientModules.ensureHudPositionLoaded()
     val modules = listOf(
         ModuleEntry(
             name = "Keystrokes",
@@ -70,6 +71,42 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
             description = "Frames per second",
             enabled = FastClientModules.fpsEnabled,
             onToggle = { FastClientModules.fpsEnabled = !FastClientModules.fpsEnabled }
+        ),
+        ModuleEntry(
+            name = "Clock",
+            description = "Current time, HH:mm",
+            enabled = FastClientModules.clockEnabled,
+            onToggle = {
+                FastClientModules.clockEnabled = !FastClientModules.clockEnabled
+                FastClientModules.setFlag("clock", FastClientModules.clockEnabled)
+            }
+        ),
+        ModuleEntry(
+            name = "Battery",
+            description = "Device battery level",
+            enabled = FastClientModules.batteryEnabled,
+            onToggle = {
+                FastClientModules.batteryEnabled = !FastClientModules.batteryEnabled
+                FastClientModules.setFlag("battery", FastClientModules.batteryEnabled)
+            }
+        ),
+        ModuleEntry(
+            name = "RAM",
+            description = "Memory used by the game process",
+            enabled = FastClientModules.ramEnabled,
+            onToggle = {
+                FastClientModules.ramEnabled = !FastClientModules.ramEnabled
+                FastClientModules.setFlag("ram", FastClientModules.ramEnabled)
+            }
+        ),
+        ModuleEntry(
+            name = "OPTIMIZE",
+            description = "FPS boost: lower-cost graphics on next launch",
+            enabled = FastClientModules.fpsBoostEnabled,
+            onToggle = {
+                FastClientModules.fpsBoostEnabled = !FastClientModules.fpsBoostEnabled
+                FastClientModules.setFlag("fps_boost", FastClientModules.fpsBoostEnabled)
+            }
         ),
     )
 

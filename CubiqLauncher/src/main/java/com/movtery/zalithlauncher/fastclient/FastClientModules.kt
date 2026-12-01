@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.fastclient
 
 import android.content.Context
+import android.os.BatteryManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,6 +29,11 @@ object FastClientModules {
     var cpsEnabled by mutableStateOf(true)
     var pingEnabled by mutableStateOf(true)
     var fpsEnabled by mutableStateOf(true)
+    var clockEnabled by mutableStateOf(false)
+    var batteryEnabled by mutableStateOf(false)
+    var ramEnabled by mutableStateOf(false)
+    /** Applies lower-cost graphics options to the instance when the game launches. */
+    var fpsBoostEnabled by mutableStateOf(false)
 
     /** Applies lighter Minecraft settings at launch (uncapped FPS, no vsync, fast graphics). */
     var fpsBoostEnabled by mutableStateOf(false)
@@ -72,6 +78,10 @@ object FastClientModules {
             val prefs = GlobalContext.getSharedPreferences(HUD_PREFS, Context.MODE_PRIVATE)
             hudOffsetX = prefs.getFloat("x", 0f)
             hudOffsetY = prefs.getFloat("y", 0f)
+            clockEnabled = prefs.getBoolean("clock", false)
+            batteryEnabled = prefs.getBoolean("battery", false)
+            ramEnabled = prefs.getBoolean("ram", false)
+            fpsBoostEnabled = prefs.getBoolean("fps_boost", false)
             fpsBoostEnabled = prefs.getBoolean("fps_boost", false)
         } catch (_: Exception) {
             // Keep the default position if storage is unavailable.
@@ -172,6 +182,29 @@ object FastClientModules {
                 delay(PING_INTERVAL_MS)
             }
         }
+    }
+
+    /** Stores one module flag so it survives restarts. */
+    fun setFlag(name: String, value: Boolean) {
+        try {
+            GlobalContext.getSharedPreferences(HUD_PREFS, Context.MODE_PRIVATE).edit().putBoolean(name, value).apply()
+        } catch (_: Exception) {
+            // Keep the value for this session only.
+        }
+    }
+
+    /** Battery level in percent, or null if the device does not report it. */
+    fun batteryPercent(): Int? = try {
+        val manager = GlobalContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)?.takeIf { it in 0..100 }
+    } catch (_: Exception) {
+        null
+    }
+
+    /** Memory in use by the app's Java process, in megabytes. */
+    fun ramUsedMb(): Long {
+        val runtime = Runtime.getRuntime()
+        return (runtime.totalMemory() - runtime.freeMemory()) / (1024L * 1024L)
     }
 
     /** Currently held keycodes, sorted for a stable display order. */
