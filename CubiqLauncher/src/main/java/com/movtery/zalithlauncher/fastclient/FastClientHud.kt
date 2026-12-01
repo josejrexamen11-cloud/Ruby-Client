@@ -100,11 +100,15 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                 KeystrokeLayout()
             }
             if (fps) {
-                Readout("FPS: ${CallbackBridge.getCurrentFps()}")
+                val fpsValue = CallbackBridge.getCurrentFps()
+                Readout("FPS: $fpsValue", valueColor(fpsValue, good = 100, okay = 50))
             }
             if (ping) {
                 val ms = FastClientModules.pingMs
-                Readout(if (ms == null) "Ping: --" else "Ping: ${ms}ms")
+                Readout(
+                    if (ms == null) "Ping: --" else "Ping: ${ms}ms",
+                    if (ms == null) Color.White else lowerIsBetterColor(ms, good = 100L, okay = 200L)
+                )
             }
             if (cps) {
                 Readout("CPS: ${FastClientModules.currentCps()}")
@@ -114,7 +118,10 @@ fun FastClientHud(modifier: Modifier = Modifier) {
             }
             if (battery) {
                 val pct = FastClientModules.batteryPercent()
-                Readout(if (pct == null) "Battery: --" else "Battery: $pct%")
+                Readout(
+                    if (pct == null) "Battery: --" else "Battery: $pct%",
+                    if (pct == null) Color.White else valueColor(pct, good = 50, okay = 20)
+                )
             }
             if (ram) {
                 Readout("RAM: ${FastClientModules.ramUsedMb()} MB")
@@ -181,11 +188,25 @@ private fun KeyCap(label: String, held: Boolean, width: Dp) {
     }
 }
 
+/** Green when the value is high enough, yellow when it's middling, red otherwise. */
+private fun valueColor(value: Int, good: Int, okay: Int): Color = when {
+    value >= good -> Color(0xFF6BE675)
+    value >= okay -> Color(0xFFFFD166)
+    else -> Color(0xFFFF6B6B)
+}
+
+/** Green when the value is low enough, yellow when it's middling, red otherwise. */
+private fun lowerIsBetterColor(value: Long, good: Long, okay: Long): Color = when {
+    value <= good -> Color(0xFF6BE675)
+    value <= okay -> Color(0xFFFFD166)
+    else -> Color(0xFFFF6B6B)
+}
+
 @Composable
-private fun Readout(text: String) {
+private fun Readout(text: String, valueColor: Color = Color.White) {
     Text(
         text = text,
-        color = Color.White,
+        color = valueColor,
         fontSize = 14.sp,
         modifier = Modifier.background(Color(0x88000000)).padding(horizontal = 6.dp, vertical = 2.dp)
     )
