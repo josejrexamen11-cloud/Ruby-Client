@@ -110,6 +110,9 @@ object FastClientModules {
         private set
 
     private val pressedKeys: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    /** Time of each key's last press, so quick taps stay lit long enough to be seen. */
+    private val lastDownAt = ConcurrentHashMap<Int, Long>()
+    private const val FLASH_MS = 180L
     private val clickTimes = ConcurrentLinkedDeque<Long>()
     private const val CPS_WINDOW_MS = 1000L
     private const val PING_INTERVAL_MS = 3000L
@@ -121,7 +124,12 @@ object FastClientModules {
 
     @JvmStatic
     fun onKey(keycode: Int, isDown: Boolean) {
-        if (isDown) pressedKeys.add(keycode) else pressedKeys.remove(keycode)
+        if (isDown) {
+            pressedKeys.add(keycode)
+            lastDownAt[keycode] = System.currentTimeMillis()
+        } else {
+            pressedKeys.remove(keycode)
+        }
     }
 
     @JvmStatic
@@ -129,6 +137,7 @@ object FastClientModules {
         val code = MOUSE_BASE - button
         if (isDown) {
             pressedKeys.add(code)
+            lastDownAt[code] = System.currentTimeMillis()
             clickTimes.addLast(System.currentTimeMillis())
             trimClicks()
         } else {
@@ -137,7 +146,8 @@ object FastClientModules {
     }
 
     /** True while the given key or mouse code is held (mouse buttons use [mouseCode]). */
-    fun isHeld(code: Int): Boolean = pressedKeys.contains(code)
+    fun isHeld(code: Int): Boolean =
+        pressedKeys.contains(code) || System.currentTimeMillis() - (lastDownAt[code] ?: 0L) < FLASH_MS
 
     /** Internal code for a mouse button, kept apart from keyboard keycodes. */
     fun mouseCode(button: Int): Int = MOUSE_BASE - button

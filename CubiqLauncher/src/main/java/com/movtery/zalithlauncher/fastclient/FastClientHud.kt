@@ -53,11 +53,11 @@ fun FastClientHud(modifier: Modifier = Modifier) {
 
     remember { FastClientModules.ensureHudPositionLoaded() }
 
-    // Redraws roughly every 100 ms so held keys and the counters stay current.
+    // Redraws about every 40 ms so key flashes and the counters stay current.
     val tick by produceState(initialValue = 0L) {
         while (true) {
             value = value + 1L
-            delay(100L)
+            delay(40L)
         }
     }
 
