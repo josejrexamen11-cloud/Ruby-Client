@@ -96,6 +96,14 @@ class GameHandler(
 
         MCOptions.setup(activity, version)
 
+        if (com.movtery.zalithlauncher.fastclient.FastClientModules.fpsBoostEnabled) {
+            runCatching {
+                com.movtery.zalithlauncher.fastclient.FastClientModules.fpsBoostOptions()
+                    .forEach { (key, value) -> MCOptions.set(key, value) }
+                MCOptions.save()
+            }
+        }
+
         MCOptions.apply {
             set("fullscreen", "false")
             set("touchscreen", "false")

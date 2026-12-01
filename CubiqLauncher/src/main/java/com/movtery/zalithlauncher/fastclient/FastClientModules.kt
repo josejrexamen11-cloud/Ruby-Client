@@ -29,6 +29,30 @@ object FastClientModules {
     var pingEnabled by mutableStateOf(true)
     var fpsEnabled by mutableStateOf(true)
 
+    /** Applies lighter Minecraft settings at launch (uncapped FPS, no vsync, fast graphics). */
+    var fpsBoostEnabled by mutableStateOf(false)
+        private set
+
+    fun setFpsBoost(enabled: Boolean) {
+        fpsBoostEnabled = enabled
+        try {
+            GlobalContext.getSharedPreferences(HUD_PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("fps_boost", enabled)
+                .apply()
+        } catch (_: Exception) {
+            // Setting still applies for this session.
+        }
+    }
+
+    /** Settings written to options.txt when FPS Boost is on. */
+    fun fpsBoostOptions(): Map<String, String> = mapOf(
+        "maxFps" to "260",
+        "enableVsync" to "false",
+        "graphicsMode" to "0",
+        "particles" to "2",
+        "entityShadows" to "false"
+    )
+
     /** True while the HUD can be dragged into place. */
     var hudEditing by mutableStateOf(false)
     /** HUD offset from its default top-left corner, in pixels. */
@@ -48,6 +72,7 @@ object FastClientModules {
             val prefs = GlobalContext.getSharedPreferences(HUD_PREFS, Context.MODE_PRIVATE)
             hudOffsetX = prefs.getFloat("x", 0f)
             hudOffsetY = prefs.getFloat("y", 0f)
+            fpsBoostEnabled = prefs.getBoolean("fps_boost", false)
         } catch (_: Exception) {
             // Keep the default position if storage is unavailable.
         }

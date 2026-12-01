@@ -60,6 +60,12 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
             onToggle = { FastClientModules.pingEnabled = !FastClientModules.pingEnabled }
         ),
         ModuleEntry(
+            name = "FPS Boost",
+            description = "Uncapped FPS, no vsync, fast graphics at launch",
+            enabled = FastClientModules.fpsBoostEnabled,
+            onToggle = { FastClientModules.setFpsBoost(!FastClientModules.fpsBoostEnabled) }
+        ),
+        ModuleEntry(
             name = "FPS",
             description = "Frames per second",
             enabled = FastClientModules.fpsEnabled,
