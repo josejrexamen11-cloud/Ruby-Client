@@ -195,6 +195,7 @@ fun GameMenuSubscreen(
         rightMenuContent = {
             GameActionContent(
                 modifier = Modifier.weight(1f),
+                onCloseMenu = closeScreen,
                 onForceClose = onForceClose,
                 onSwitchLog = onSwitchLog,
                 enableTerracotta = enableTerracotta,
@@ -208,6 +209,7 @@ fun GameMenuSubscreen(
 
 @Composable
 private fun GameActionContent(
+    onCloseMenu: () -> Unit,
     onForceClose: () -> Unit,
     onSwitchLog: () -> Unit,
     enableTerracotta: Boolean,
@@ -241,7 +243,7 @@ private fun GameActionContent(
                     onDismiss = { showModMenu = false },
                     onEditHud = {
                         showModMenu = false
-                        closeScreen()
+                        onCloseMenu()
                     }
                 )
             }
