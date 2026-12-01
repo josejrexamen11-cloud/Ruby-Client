@@ -99,15 +99,6 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 FastClientModules.setFlag("ram", FastClientModules.ramEnabled)
             }
         ),
-        ModuleEntry(
-            name = "OPTIMIZE",
-            description = "FPS boost: lower-cost graphics on next launch",
-            enabled = FastClientModules.fpsBoostEnabled,
-            onToggle = {
-                FastClientModules.fpsBoostEnabled = !FastClientModules.fpsBoostEnabled
-                FastClientModules.setFlag("fps_boost", FastClientModules.fpsBoostEnabled)
-            }
-        ),
     )
 
     Dialog(
