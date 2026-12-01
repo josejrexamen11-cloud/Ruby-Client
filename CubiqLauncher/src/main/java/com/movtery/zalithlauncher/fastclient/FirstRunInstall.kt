@@ -1,0 +1,35 @@
+package com.movtery.zalithlauncher.fastclient
+
+import android.content.Context
+import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.ui.screens.content.minecraft.InstallationDownloadManager
+import kotlinx.coroutines.delay
+
+/** Installs Minecraft 1.21.11 once, on a fresh install with no versions present. */
+object FirstRunInstall {
+    private const val PREFS = "fastclient_setup"
+    private const val KEY_DONE = "default_1_21_11_done"
+    private const val VERSION = "1.21.11"
+
+    /** Call once when the launcher screen appears. Waits briefly so the version list can load first. */
+    suspend fun run(context: Context) {
+        val prefs = try {
+            GlobalContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        } catch (_: Exception) {
+            return
+        }
+        if (prefs.getBoolean(KEY_DONE, false)) return
+        delay(3000L)
+        prefs.edit().putBoolean(KEY_DONE, true).apply()
+        if (VersionsManager.versions.value.isNotEmpty()) return
+        InstallationDownloadManager.startInstallation(
+            context = context,
+            name = VERSION,
+            version = VERSION,
+            loader = "Vanilla",
+            iconRes = R.drawable.img_old_grass_block
+        )
+    }
+}
