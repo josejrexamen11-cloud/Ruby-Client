@@ -7,16 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,9 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 
 private val ACCENT = Color(0xFF55C7FF)
-private val PANEL = Color(0xF0161A22)
+private val PANEL = Color(0xFF101318)
+private val CARD = Color(0xFF1A1E26)
+private val CARD_ON = Color(0xFF1E2A36)
 
 private data class ModuleEntry(
     val name: String,
@@ -37,10 +44,11 @@ private data class ModuleEntry(
     val onToggle: () -> Unit
 )
 
-/** Lunar-style module panel: dark card, tiles per module, tap a tile to switch it on or off. */
+/** Lunar-style mod list: dark panel, search box, one card per module with an on/off switch. */
 @Composable
 fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
     FastClientModules.ensureHudPositionLoaded()
+    var query by remember { mutableStateOf("") }
     val modules = listOf(
         ModuleEntry(
             name = "Keystrokes",
@@ -101,17 +109,18 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
         ),
     )
 
+    val shown = modules.filter { it.name.contains(query.trim(), ignoreCase = true) }
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .heightIn(max = 520.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight(0.9f)
+                .clip(RoundedCornerShape(16.dp))
                 .background(PANEL)
-                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -121,24 +130,14 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(
-                        text = "MOON CLIENT",
-                        color = ACCENT,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Modules",
-                        color = Color.White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(text = "Mods", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(text = "Moon Client", color = ACCENT, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x33FFFFFF))
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(CARD)
                         .clickable(onClick = onDismiss),
                     contentAlignment = Alignment.Center
                 ) {
@@ -146,16 +145,38 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 }
             }
 
-            modules.chunked(2).forEach { pair ->
-                Row(
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(CARD)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                BasicTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp),
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    pair.forEach { entry ->
-                        ModuleTile(entry = entry, modifier = Modifier.weight(1f))
+                    decorationBox = { inner ->
+                        if (query.isEmpty()) {
+                            Text(text = "Search mods", color = Color(0x88FFFFFF), fontSize = 14.sp)
+                        }
+                        inner()
                     }
-                    if (pair.size == 1) {
-                        Spacer(modifier = Modifier.weight(1f))
+                )
+            }
+
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(shown) { entry ->
+                    ModCard(entry = entry)
+                }
+                if (shown.isEmpty()) {
+                    item {
+                        Text(text = "No mods match \"$query\".", color = Color(0x88FFFFFF), fontSize = 13.sp)
                     }
                 }
             }
@@ -164,7 +185,7 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0x3355C7FF))
+                    .background(ACCENT)
                     .clickable {
                         FastClientModules.beginHudEdit()
                         onEditHud()
@@ -172,56 +193,41 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                     .padding(12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "Edit HUD", color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Edit HUD", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
-
-            Text(
-                text = "Changes apply immediately.",
-                color = Color(0x88FFFFFF),
-                fontSize = 12.sp
-            )
         }
     }
 }
 
 @Composable
-private fun ModuleTile(entry: ModuleEntry, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
+private fun ModCard(entry: ModuleEntry) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(if (entry.enabled) Color(0x3355C7FF) else Color(0x22FFFFFF))
-            .clickable(onClick = entry.onToggle)
+            .background(if (entry.enabled) CARD_ON else CARD)
             .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (entry.enabled) ACCENT else Color(0x44FFFFFF)),
+            contentAlignment = Alignment.Center
         ) {
             Text(
-                text = entry.name,
-                color = Color.White,
-                fontSize = 16.sp,
+                text = entry.name.take(1),
+                color = if (entry.enabled) Color.Black else Color.White,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(if (entry.enabled) ACCENT else Color(0x66FFFFFF))
-            )
         }
-        Text(
-            text = entry.description,
-            color = Color(0xAAFFFFFF),
-            fontSize = 12.sp
-        )
-        Text(
-            text = if (entry.enabled) "ON" else "OFF",
-            color = if (entry.enabled) ACCENT else Color(0x88FFFFFF),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold
-        )
+        Spacer(modifier = Modifier.size(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = entry.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(text = entry.description, color = Color(0xAAFFFFFF), fontSize = 12.sp)
+        }
+        DefaultSwitch(checked = entry.enabled, onCheckedChange = { entry.onToggle() })
     }
 }
