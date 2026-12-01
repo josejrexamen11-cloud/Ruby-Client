@@ -4,35 +4,35 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.lwjgl.glfw.CallbackBridge
+import kotlin.math.roundToInt
 
 private const val KEY_W = 87   // GLFW code for 'W'
 private const val KEY_A = 65   // 'A'
@@ -40,6 +40,7 @@ private const val KEY_S = 83   // 'S'
 private const val KEY_D = 68   // 'D'
 private val KEY_SIZE = 40.dp
 private val KEY_GAP = 3.dp
+private val ACCENT = Color(0xFF55C7FF)
 
 /** On-screen readout for the Keystrokes, CPS, Ping and FPS modules. Drag it while HUD editing is on. */
 @Composable
@@ -49,6 +50,7 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     val ping = FastClientModules.pingEnabled
     val fps = FastClientModules.fpsEnabled
     val editing = FastClientModules.hudEditing
+
     remember { FastClientModules.ensureHudPositionLoaded() }
 
     // Redraws roughly every 100 ms so held keys and the counters stay current.
@@ -62,6 +64,20 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     if (!keystrokes && !cps && !ping && !fps && !editing) return
 
     key(tick) {
+        val dragModifier: Modifier = if (editing) {
+            Modifier
+                .border(1.dp, ACCENT)
+                .pointerInput(Unit) {
+                    detectDragGestures { change, drag ->
+                        change.consume()
+                        FastClientModules.hudOffsetX += drag.x
+                        FastClientModules.hudOffsetY += drag.y
+                    }
+                }
+        } else {
+            Modifier
+        }
+
         Column(
             modifier = modifier
                 .offset {
@@ -70,8 +86,24 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                         FastClientModules.hudOffsetY.roundToInt()
                     )
                 }
-                .then(
-                    if (editing) {
+                .then(dragModifier)
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            if (keystrokes) {
+                KeystrokeLayout()
+            }
+            if (fps) {
+                Readout("FPS: ${CallbackBridge.getCurrentFps()}")
+            }
+            if (ping) {
+                val ms = FastClientModules.pingMs
+                Readout(if (ms == null) "Ping: --" else "Ping: ${ms}ms")
+            }
+            if (cps) {
+                Readout("CPS: ${FastClientModules.currentCps()}")
+            }
+            if (editing) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(
                         modifier = Modifier
@@ -96,8 +128,6 @@ fun FastClientHud(modifier: Modifier = Modifier) {
         }
     }
 }
-
-private val ACCENT = Color(0xFF55C7FF)
 
 /** WASD keycaps with LMB and RMB below, like the reference layout. Keys light up while held. */
 @Composable
