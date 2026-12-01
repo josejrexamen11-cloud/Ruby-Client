@@ -3,7 +3,7 @@
   "id": "moon_fastclient",
   "version": "${version}",
   "name": "Moon FastClient",
-  "description": "Armor HUD and zoom modules for Moon Client.",
+  "description": "Armor HUD module for Moon Client.",
   "authors": ["Moon Client"],
   "license": "GPL-3.0",
   "environment": "client",
