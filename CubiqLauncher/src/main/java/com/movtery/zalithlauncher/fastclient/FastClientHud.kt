@@ -1,6 +1,15 @@
 package com.movtery.zalithlauncher.fastclient
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,14 +39,14 @@ private const val KEY_D = 68   // 'D'
 private val KEY_SIZE = 40.dp
 private val KEY_GAP = 3.dp
 
-/** On-screen readout for the Keystrokes, CPS, Ping and FPS modules. Draws nothing when all are off. */
+/** On-screen readout for the Keystrokes, CPS, Ping and FPS modules. Drag it while HUD editing is on. */
 @Composable
 fun FastClientHud(modifier: Modifier = Modifier) {
     val keystrokes = FastClientModules.keystrokesEnabled
     val cps = FastClientModules.cpsEnabled
     val ping = FastClientModules.pingEnabled
     val fps = FastClientModules.fpsEnabled
-    if (!keystrokes && !cps && !ping && !fps) return
+    val editing = FastClientModules.hudEditing
 
     // Redraws roughly every 100 ms so held keys and the counters stay current.
     val tick by produceState(initialValue = 0L) {
@@ -47,8 +56,35 @@ fun FastClientHud(modifier: Modifier = Modifier) {
         }
     }
 
+    if (!keystrokes && !cps && !ping && !fps && !editing) return
+
     key(tick) {
-        Column(modifier = modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = modifier
+                .offset {
+                    IntOffset(
+                        FastClientModules.hudOffsetX.roundToInt(),
+                        FastClientModules.hudOffsetY.roundToInt()
+                    )
+                }
+                .then(
+                    if (editing) {
+                        Modifier
+                            .border(1.dp, ACCENT)
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, drag ->
+                                    change.consume()
+                                    FastClientModules.hudOffsetX += drag.x
+                                    FastClientModules.hudOffsetY += drag.y
+                                }
+                            }
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
             if (keystrokes) {
                 KeystrokeLayout()
             }
@@ -62,9 +98,22 @@ fun FastClientHud(modifier: Modifier = Modifier) {
             if (cps) {
                 Readout("CPS: ${FastClientModules.currentCps()}")
             }
+            if (editing) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(ACCENT)
+                        .clickable { FastClientModules.hudEditing = false }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(text = "Done (drag the HUD to move it)", color = Color.Black, fontSize = 12.sp)
+                }
+            }
         }
     }
 }
+
+private val ACCENT = Color(0xFF55C7FF)
 
 /** WASD keycaps with LMB and RMB below, like the reference layout. Keys light up while held. */
 @Composable

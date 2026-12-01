@@ -36,7 +36,7 @@ private data class ModuleEntry(
 
 /** Lunar-style module panel: dark card, tiles per module, tap a tile to switch it on or off. */
 @Composable
-fun ModMenuDialog(onDismiss: () -> Unit) {
+fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
     val modules = listOf(
         ModuleEntry(
             name = "Keystrokes",
@@ -119,6 +119,21 @@ fun ModMenuDialog(onDismiss: () -> Unit) {
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0x3355C7FF))
+                    .clickable {
+                        FastClientModules.hudEditing = true
+                        onEditHud()
+                    }
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "Edit HUD", color = ACCENT, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
 
             Text(

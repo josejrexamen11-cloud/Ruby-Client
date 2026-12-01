@@ -237,7 +237,13 @@ private fun GameActionContent(
                 contentColor = contentColor,
             )
             if (showModMenu) {
-                ModMenuDialog(onDismiss = { showModMenu = false })
+                ModMenuDialog(
+                    onDismiss = { showModMenu = false },
+                    onEditHud = {
+                        showModMenu = false
+                        closeScreen()
+                    }
+                )
             }
         }
         //强制关闭

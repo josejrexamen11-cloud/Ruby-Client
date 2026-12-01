@@ -27,6 +27,12 @@ object FastClientModules {
     var pingEnabled by mutableStateOf(true)
     var fpsEnabled by mutableStateOf(true)
 
+    /** True while the HUD can be dragged into place. */
+    var hudEditing by mutableStateOf(false)
+    /** HUD offset from its default top-left corner, in pixels. */
+    var hudOffsetX by mutableStateOf(0f)
+    var hudOffsetY by mutableStateOf(0f)
+
     /** Latest ping to the joined server in milliseconds, or null if unknown. */
     var pingMs by mutableStateOf<Long?>(null)
         private set
