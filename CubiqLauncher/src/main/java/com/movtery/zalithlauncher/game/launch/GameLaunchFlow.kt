@@ -312,7 +312,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
      */
     private suspend fun checkMods(context: Context, version: Version): GameManifest? {
         val modsDir = VersionFolders.MOD.getDir(version.getGameDir())
-        com.movtery.zalithlauncher.fastclient.FastClientModInstaller.installIfMissing(context, modsDir)
+        com.movtery.zalithlauncher.fastclient.FastClientModInstaller.installIfMissing(context, version, modsDir)
         val mods = AllModReader(modsDir).readAllLocals()
 
         if (mods.any { it.id == "touchcontroller" && it.file.isEnabled() }) {
