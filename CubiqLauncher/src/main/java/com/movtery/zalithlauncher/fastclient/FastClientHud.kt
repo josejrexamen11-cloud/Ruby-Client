@@ -22,10 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +49,7 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     val ping = FastClientModules.pingEnabled
     val fps = FastClientModules.fpsEnabled
     val editing = FastClientModules.hudEditing
+    remember { FastClientModules.ensureHudPositionLoaded() }
 
     // Redraws roughly every 100 ms so held keys and the counters stay current.
     val tick by produceState(initialValue = 0L) {
@@ -69,44 +72,25 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                 }
                 .then(
                     if (editing) {
-                        Modifier
-                            .border(1.dp, ACCENT)
-                            .pointerInput(Unit) {
-                                detectDragGestures { change, drag ->
-                                    change.consume()
-                                    FastClientModules.hudOffsetX += drag.x
-                                    FastClientModules.hudOffsetY += drag.y
-                                }
-                            }
-                    } else {
-                        Modifier
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(ACCENT)
+                            .clickable { FastClientModules.saveHudEdit() }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(text = "Save", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
-                )
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            if (keystrokes) {
-                KeystrokeLayout()
-            }
-            if (fps) {
-                Readout("FPS: ${CallbackBridge.getCurrentFps()}")
-            }
-            if (ping) {
-                val ms = FastClientModules.pingMs
-                Readout(if (ms == null) "Ping: --" else "Ping: ${ms}ms")
-            }
-            if (cps) {
-                Readout("CPS: ${FastClientModules.currentCps()}")
-            }
-            if (editing) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(ACCENT)
-                        .clickable { FastClientModules.hudEditing = false }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(text = "Done (drag the HUD to move it)", color = Color.Black, fontSize = 12.sp)
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color(0xAA000000))
+                            .clickable { FastClientModules.cancelHudEdit() }
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Text(text = "Cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }

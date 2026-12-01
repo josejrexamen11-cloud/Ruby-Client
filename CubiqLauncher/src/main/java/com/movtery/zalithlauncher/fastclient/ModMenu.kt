@@ -127,7 +127,7 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color(0x3355C7FF))
                     .clickable {
-                        FastClientModules.hudEditing = true
+                        FastClientModules.beginHudEdit()
                         onEditHud()
                     }
                     .padding(12.dp),

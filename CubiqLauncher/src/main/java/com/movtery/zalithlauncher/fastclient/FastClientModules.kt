@@ -1,8 +1,10 @@
 package com.movtery.zalithlauncher.fastclient
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.version.multiplayer.pingServer
 import com.movtery.zalithlauncher.game.version.multiplayer.resolve
 import com.movtery.zalithlauncher.utils.network.ServerAddress
@@ -32,6 +34,51 @@ object FastClientModules {
     /** HUD offset from its default top-left corner, in pixels. */
     var hudOffsetX by mutableStateOf(0f)
     var hudOffsetY by mutableStateOf(0f)
+    private var hudBackupX = 0f
+    private var hudBackupY = 0f
+    private var hudPositionLoaded = false
+
+    private const val HUD_PREFS = "fastclient_hud"
+
+    /** Loads the saved HUD position once, the first time the HUD is drawn. */
+    fun ensureHudPositionLoaded() {
+        if (hudPositionLoaded) return
+        hudPositionLoaded = true
+        try {
+            val prefs = GlobalContext.getSharedPreferences(HUD_PREFS, Context.MODE_PRIVATE)
+            hudOffsetX = prefs.getFloat("x", 0f)
+            hudOffsetY = prefs.getFloat("y", 0f)
+        } catch (_: Exception) {
+            // Keep the default position if storage is unavailable.
+        }
+    }
+
+    /** Starts HUD editing and remembers the current position so Cancel can restore it. */
+    fun beginHudEdit() {
+        hudBackupX = hudOffsetX
+        hudBackupY = hudOffsetY
+        hudEditing = true
+    }
+
+    /** Stores the HUD position and leaves edit mode. */
+    fun saveHudEdit() {
+        try {
+            GlobalContext.getSharedPreferences(HUD_PREFS, Context.MODE_PRIVATE).edit()
+                .putFloat("x", hudOffsetX)
+                .putFloat("y", hudOffsetY)
+                .apply()
+        } catch (_: Exception) {
+            // Position still applies for this session.
+        }
+        hudEditing = false
+    }
+
+    /** Leaves edit mode and restores the position from before editing. */
+    fun cancelHudEdit() {
+        hudOffsetX = hudBackupX
+        hudOffsetY = hudBackupY
+        hudEditing = false
+    }
 
     /** Latest ping to the joined server in milliseconds, or null if unknown. */
     var pingMs by mutableStateOf<Long?>(null)
