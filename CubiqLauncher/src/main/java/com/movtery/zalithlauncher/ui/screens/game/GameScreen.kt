@@ -836,8 +836,8 @@ fun GameScreen(
                     .widthIn(max = 280.dp)
                     .padding(16.dp),
                 shape = RoundedCornerShape(10.dp),
-                color = Color(0xEE222224),
-                border = BorderStroke(2.dp, Color(0xFF3C3F41)),
+                color = Color(0xEE1A0508),
+                border = BorderStroke(2.dp, Color(0xFFE0233C)),
                 shadowElevation = 8.dp
             ) {
                 Column(
@@ -850,13 +850,21 @@ fun GameScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "Minecraft",
-                            fontFamily = MinecraftFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = Color.White
-                        )
+                        Column {
+                            Text(
+                                text = "RUBY CLIENT",
+                                fontFamily = MinecraftFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                color = Color(0xFFFF4D5E)
+                            )
+                            Text(
+                                text = "Play + Mod + Explore",
+                                fontFamily = MinecraftFontFamily,
+                                fontSize = 10.sp,
+                                color = Color(0xFFCFA7AD)
+                            )
+                        }
                         IconButton(
                             onClick = { userDismissedLoadingDialog = true },
                             modifier = Modifier.size(24.dp)
