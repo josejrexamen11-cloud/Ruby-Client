@@ -91,7 +91,7 @@ private fun KeyCap(label: String, held: Boolean, width: Dp) {
     Box(
         modifier = Modifier
             .size(width = width, height = KEY_SIZE)
-            .background(if (held) Color(0xDDFFFFFF) else Color(0x66000000)),
+            .background(if (held) Color(0xEEFFFFFF) else Color(0xAA000000)),
         contentAlignment = Alignment.Center
     ) {
         Text(

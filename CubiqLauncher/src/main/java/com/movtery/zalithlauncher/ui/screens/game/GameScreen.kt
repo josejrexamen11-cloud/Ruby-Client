@@ -700,6 +700,10 @@ fun GameScreen(
             )
         }
 
+        //Moon Client HUD sits under the menus so it never covers them
+        if (!viewModel.isEditingLayout) {
+            FastClientHud(modifier = Modifier.align(Alignment.TopStart))
+        }
         GameInfoBox(
             modifier = Modifier
                 .align(Alignment.Center)
@@ -817,7 +821,6 @@ fun GameScreen(
                     }
                 )
             }
-            FastClientHud(modifier = Modifier.align(Alignment.TopStart))
         }
 
         var userDismissedLoadingDialog by remember { mutableStateOf(false) }
