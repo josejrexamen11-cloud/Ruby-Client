@@ -251,42 +251,6 @@ fun LandscapeLauncherLayout(
                     isActive = false,
                     onClick = { backStackViewModel.mainScreen.navigateTo(NestedNavKey.Settings()) }
                 )
-                val starlingContext = LocalContext.current
-                LandscapeNavButton(
-                    label = "Play Starling",
-                    iconRes = R.drawable.ic_play_arrow_filled,
-                    isActive = false,
-                    onClick = {
-                        if (!StarlingBridge.launch(starlingContext)) {
-                            Toast.makeText(starlingContext, starlingContext.getString(R.string.starling_not_installed), Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                )
-            }
-        }
-
-        // 2. Main Content Area
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        ) {
-            when (activeLandscapeIndex) {
-                // 0: Play Screen (Full Hero banner + Centered Logo + Floating Bottom Dock)
-                0 -> {
-                    LandscapePlayScreen(
-                        currentVersion = currentVersion,
-                        allVersions = allVersions,
-                        account = account,
-                        isRefreshingVersions = isRefreshingVersions,
-                        showVersionMenu = showVersionMenu,
-                        onShowVersionMenuChange = { showVersionMenu = it },
-                        onPlayClick = handlePlayClick,
-                        onManageInstallations = { onSelectTab(1, 0) },
-                        onOpenFiles = onOpenFiles,
-                        onOpenMultiplayer = onOpenMultiplayer,
-                        onSelectTab = onSelectTab
-                    )
                 }
 
                 // 1: Installations

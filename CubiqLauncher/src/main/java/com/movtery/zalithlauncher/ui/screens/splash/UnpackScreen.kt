@@ -91,7 +91,7 @@ fun UnpackScreen(
                 }
 
                 Text(
-                    text = "GHOST SETUP",
+                    text = "RUBY SETUP",
                     color = Color(0xFFFFFFFF),
                     fontFamily = MinecraftFontFamily,
                     fontSize = 14.sp,
@@ -113,7 +113,7 @@ fun UnpackScreen(
                         text = if (installing) {
                             "Extracting Minecraft Java runtimes, LWJGL libraries, and native assets..."
                         } else {
-                            "Ghost Launcher requires unpacking internal Java runtimes (Java 8, 17, 21), LWJGL libraries, and native assets to run Java Edition."
+                            "Ruby Client requires unpacking internal Java runtimes (Java 8, 17, 21), LWJGL libraries, and native assets to run Java Edition."
                         },
                         color = Color(0xFFC0C0C0),
                         fontFamily = MinecraftFontFamily,

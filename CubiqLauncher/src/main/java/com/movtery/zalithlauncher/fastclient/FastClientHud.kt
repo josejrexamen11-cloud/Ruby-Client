@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,7 +84,8 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     if (!keystrokes && !cps && !ping && !fps && !clock && !battery && !ram && !editing) return
 
     key(tick) {
-        Box(modifier = modifier.fillMaxSize()) {
+        // While editing, the HUD sits above the touch controls so its modules can be dragged.
+        Box(modifier = modifier.fillMaxSize().zIndex(if (editing) 10f else 0f)) {
             if (editing) {
                 // Dims the game while editing, like Lunar's HUD editor.
                 Box(modifier = Modifier.fillMaxSize().background(Color(0x66000000)))
