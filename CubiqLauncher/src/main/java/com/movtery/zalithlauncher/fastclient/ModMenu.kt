@@ -33,9 +33,9 @@ import androidx.compose.ui.window.DialogProperties
 import com.movtery.zalithlauncher.ui.components.DefaultSwitch
 
 private val ACCENT = Color(0xFF55C7FF)
-private val PANEL = Color(0xFF101318)
-private val CARD = Color(0xFF1A1E26)
-private val CARD_ON = Color(0xFF1E2A36)
+private val PANEL = Color(0xFF282828)
+private val CARD = Color(0xFF323232)
+private val CARD_ON = Color(0xFF3A3F47)
 
 private data class ModuleEntry(
     val name: String,
@@ -119,7 +119,7 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
             modifier = Modifier
                 .fillMaxWidth(0.94f)
                 .fillMaxHeight(0.9f)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(20.dp))
                 .background(PANEL)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

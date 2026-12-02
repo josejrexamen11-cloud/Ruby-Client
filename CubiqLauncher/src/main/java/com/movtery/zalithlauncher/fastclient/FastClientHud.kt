@@ -45,7 +45,7 @@ private const val KEY_D = 68   // 'D'
 private val KEY_SIZE = 40.dp
 private val KEY_GAP = 3.dp
 private val ACCENT = Color(0xFF55C7FF)
-private val EDIT_BAR = Color(0xF0101318)
+private val EDIT_BAR = Color(0xF0282828)
 
 /** Where each module sits before it is dragged: x and y in dp from the top-left corner. */
 private val HUD_DEFAULTS: Map<String, Pair<Dp, Dp>> = mapOf(
