@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,18 +45,30 @@ private const val KEY_D = 68   // 'D'
 private val KEY_SIZE = 40.dp
 private val KEY_GAP = 3.dp
 private val ACCENT = Color(0xFF55C7FF)
+private val EDIT_BAR = Color(0xF0101318)
 
-/** On-screen readout for the Keystrokes, CPS, Ping and FPS modules. Drag it while HUD editing is on. */
+/** Where each module sits before it is dragged: x and y in dp from the top-left corner. */
+private val HUD_DEFAULTS: Map<String, Pair<Dp, Dp>> = mapOf(
+    "keystrokes" to (8.dp to 8.dp),
+    "fps" to (8.dp to 150.dp),
+    "ping" to (8.dp to 176.dp),
+    "cps" to (8.dp to 202.dp),
+    "clock" to (8.dp to 228.dp),
+    "battery" to (8.dp to 254.dp),
+    "ram" to (8.dp to 280.dp),
+)
+
+/** On-screen HUD. Each module can be dragged on its own while HUD editing is on. */
 @Composable
 fun FastClientHud(modifier: Modifier = Modifier) {
     val keystrokes = FastClientModules.keystrokesEnabled
     val cps = FastClientModules.cpsEnabled
     val ping = FastClientModules.pingEnabled
     val fps = FastClientModules.fpsEnabled
-    val editing = FastClientModules.hudEditing
     val clock = FastClientModules.clockEnabled
     val battery = FastClientModules.batteryEnabled
     val ram = FastClientModules.ramEnabled
+    val editing = FastClientModules.hudEditing
 
     remember { FastClientModules.ensureHudPositionLoaded() }
 
@@ -70,84 +83,106 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     if (!keystrokes && !cps && !ping && !fps && !clock && !battery && !ram && !editing) return
 
     key(tick) {
-        val dragModifier: Modifier = if (editing) {
-            Modifier
-                .border(1.dp, ACCENT)
-                .pointerInput(Unit) {
-                    detectDragGestures { change, drag ->
-                        change.consume()
-                        FastClientModules.hudOffsetX += drag.x
-                        FastClientModules.hudOffsetY += drag.y
-                    }
-                }
-        } else {
-            Modifier
-        }
-
-        Column(
-            modifier = modifier
-                .offset {
-                    IntOffset(
-                        FastClientModules.hudOffsetX.roundToInt(),
-                        FastClientModules.hudOffsetY.roundToInt()
-                    )
-                }
-                .then(dragModifier)
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
+        Box(modifier = modifier.fillMaxSize()) {
+            if (editing) {
+                // Dims the game while editing, like Lunar's HUD editor.
+                Box(modifier = Modifier.fillMaxSize().background(Color(0x66000000)))
+                EditBar(modifier = Modifier.align(Alignment.TopCenter))
+            }
             if (keystrokes) {
-                KeystrokeLayout()
+                HudItem("keystrokes", editing) { KeystrokeLayout() }
             }
             if (fps) {
-                val fpsValue = CallbackBridge.getCurrentFps()
-                Readout("FPS: $fpsValue", valueColor(fpsValue, good = 100, okay = 50))
+                HudItem("fps", editing) { Readout("FPS: ${CallbackBridge.getCurrentFps()}") }
             }
             if (ping) {
-                val ms = FastClientModules.pingMs
-                Readout(
-                    if (ms == null) "Ping: --" else "Ping: ${ms}ms",
-                    if (ms == null) Color.White else lowerIsBetterColor(ms, good = 100L, okay = 200L)
-                )
-            }
-            if (cps) {
-                Readout("CPS: ${FastClientModules.currentCps()}")
-            }
-            if (clock) {
-                Readout(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()))
-            }
-            if (battery) {
-                val pct = FastClientModules.batteryPercent()
-                Readout(
-                    if (pct == null) "Battery: --" else "Battery: $pct%",
-                    if (pct == null) Color.White else valueColor(pct, good = 50, okay = 20)
-                )
-            }
-            if (ram) {
-                Readout("RAM: ${FastClientModules.ramUsedMb()} MB")
-            }
-            if (editing) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(ACCENT)
-                            .clickable { FastClientModules.saveHudEdit() }
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(text = "Save", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
-                            .background(Color(0xAA000000))
-                            .clickable { FastClientModules.cancelHudEdit() }
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(text = "Cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                HudItem("ping", editing) {
+                    val ms = FastClientModules.pingMs
+                    Readout(if (ms == null) "Ping: --" else "Ping: ${ms}ms")
                 }
             }
+            if (cps) {
+                HudItem("cps", editing) { Readout("CPS: ${FastClientModules.currentCps()}") }
+            }
+            if (clock) {
+                HudItem("clock", editing) {
+                    Readout(SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date()))
+                }
+            }
+            if (battery) {
+                HudItem("battery", editing) {
+                    val pct = FastClientModules.batteryPercent()
+                    Readout(if (pct == null) "Battery: --" else "Battery: $pct%")
+                }
+            }
+            if (ram) {
+                HudItem("ram", editing) { Readout("RAM: ${FastClientModules.ramUsedMb()} MB") }
+            }
+        }
+    }
+}
+
+/** One HUD module: placed at its default spot plus its saved drag offset, draggable while editing. */
+@Composable
+private fun HudItem(id: String, editing: Boolean, content: @Composable () -> Unit) {
+    val (baseX, baseY) = HUD_DEFAULTS[id] ?: (8.dp to 8.dp)
+    val drag = FastClientModules.hudOffset(id)
+    val editMod = if (editing) {
+        Modifier
+            .border(1.dp, ACCENT, RoundedCornerShape(4.dp))
+            .pointerInput(id) {
+                detectDragGestures { change, dragAmount ->
+                    change.consume()
+                    FastClientModules.moveHud(id, dragAmount.x, dragAmount.y)
+                }
+            }
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = Modifier
+            .offset(baseX, baseY)
+            .offset { IntOffset(drag.x.roundToInt(), drag.y.roundToInt()) }
+            .then(editMod)
+            .padding(4.dp)
+    ) {
+        content()
+    }
+}
+
+/** Top bar shown during HUD editing: drag each module, then Save or Cancel. */
+@Composable
+private fun EditBar(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .padding(top = 12.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(EDIT_BAR)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = "HUD EDITOR", color = ACCENT, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(text = "Drag each module", color = Color(0xAAFFFFFF), fontSize = 12.sp)
+        Spacer(modifier = Modifier.width(4.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(ACCENT)
+                .clickable { FastClientModules.saveHudEdit() }
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Text(text = "Save", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0x33FFFFFF))
+                .clickable { FastClientModules.cancelHudEdit() }
+                .padding(horizontal = 12.dp, vertical = 6.dp)
+        ) {
+            Text(text = "Cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -188,25 +223,11 @@ private fun KeyCap(label: String, held: Boolean, width: Dp) {
     }
 }
 
-/** Green when the value is high enough, yellow when it's middling, red otherwise. */
-private fun valueColor(value: Int, good: Int, okay: Int): Color = when {
-    value >= good -> Color(0xFF6BE675)
-    value >= okay -> Color(0xFFFFD166)
-    else -> Color(0xFFFF6B6B)
-}
-
-/** Green when the value is low enough, yellow when it's middling, red otherwise. */
-private fun lowerIsBetterColor(value: Long, good: Long, okay: Long): Color = when {
-    value <= good -> Color(0xFF6BE675)
-    value <= okay -> Color(0xFFFFD166)
-    else -> Color(0xFFFF6B6B)
-}
-
 @Composable
-private fun Readout(text: String, valueColor: Color = Color.White) {
+private fun Readout(text: String) {
     Text(
         text = text,
-        color = valueColor,
+        color = Color.White,
         fontSize = 14.sp,
         modifier = Modifier.background(Color(0x88000000)).padding(horizontal = 6.dp, vertical = 2.dp)
     )
