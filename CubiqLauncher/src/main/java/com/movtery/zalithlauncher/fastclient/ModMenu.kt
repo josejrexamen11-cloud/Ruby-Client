@@ -168,6 +168,15 @@ private fun buildModules(): List<ModuleEntry> = listOf(
         }
     ),
     ModuleEntry(
+        name = "Crosshair",
+        description = "Shows a crosshair at the centre of the screen.",
+        enabled = FastClientModules.crosshairEnabled,
+        onToggle = {
+            FastClientModules.crosshairEnabled = !FastClientModules.crosshairEnabled
+            FastClientModules.setFlag("crosshair", FastClientModules.crosshairEnabled)
+        }
+    ),
+    ModuleEntry(
         name = "RAM",
         description = "Memory used by the game process.",
         enabled = FastClientModules.ramEnabled,

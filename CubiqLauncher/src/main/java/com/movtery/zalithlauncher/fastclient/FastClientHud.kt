@@ -1,5 +1,6 @@
 package com.movtery.zalithlauncher.fastclient
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +45,7 @@ private const val KEY_W = 87   // GLFW code for 'W'
 private const val KEY_A = 65   // 'A'
 private const val KEY_S = 83   // 'S'
 private const val KEY_D = 68   // 'D'
+private const val KEY_SPACE = 32   // space bar
 private val KEY_SIZE = 40.dp
 private val KEY_GAP = 3.dp
 private val ACCENT = Color(0xFF55C7FF)
@@ -69,6 +72,7 @@ fun FastClientHud(modifier: Modifier = Modifier) {
     val clock = FastClientModules.clockEnabled
     val battery = FastClientModules.batteryEnabled
     val ram = FastClientModules.ramEnabled
+    val crosshair = FastClientModules.crosshairEnabled
     val editing = FastClientModules.hudEditing
 
     remember { FastClientModules.ensureHudPositionLoaded() }
@@ -81,7 +85,7 @@ fun FastClientHud(modifier: Modifier = Modifier) {
         }
     }
 
-    if (!keystrokes && !cps && !ping && !fps && !clock && !battery && !ram && !editing) return
+    if (!keystrokes && !cps && !ping && !fps && !clock && !battery && !ram && !crosshair && !editing) return
 
     key(tick) {
         // While editing, the HUD sits above the touch controls so its modules can be dragged.
@@ -90,6 +94,9 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                 // Dims the game while editing, like Lunar's HUD editor.
                 Box(modifier = Modifier.fillMaxSize().background(Color(0x66000000)))
                 EditBar(modifier = Modifier.align(Alignment.TopCenter))
+            }
+            if (crosshair && !editing) {
+                Crosshair(modifier = Modifier.align(Alignment.Center))
             }
             if (keystrokes) {
                 HudItem("keystrokes", editing) { KeystrokeLayout() }
@@ -189,7 +196,7 @@ private fun EditBar(modifier: Modifier = Modifier) {
     }
 }
 
-/** WASD keycaps with LMB and RMB below, like the reference layout. Keys light up while held. */
+/** WASD keycaps with a full-width space bar below. Keys light up while held. */
 @Composable
 private fun KeystrokeLayout() {
     Column(verticalArrangement = Arrangement.spacedBy(KEY_GAP)) {
@@ -202,10 +209,7 @@ private fun KeystrokeLayout() {
             KeyCap("S", FastClientModules.isHeld(KEY_S), KEY_SIZE)
             KeyCap("D", FastClientModules.isHeld(KEY_D), KEY_SIZE)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP)) {
-            KeyCap("LMB", FastClientModules.isHeld(FastClientModules.mouseCode(0)), KEY_SIZE * 2 + KEY_GAP)
-            KeyCap("RMB", FastClientModules.isHeld(FastClientModules.mouseCode(1)), KEY_SIZE * 2 + KEY_GAP)
-        }
+        KeyCap("SPACE", FastClientModules.isHeld(KEY_SPACE), KEY_SIZE * 3 + KEY_GAP * 2)
     }
 }
 
@@ -222,6 +226,23 @@ private fun KeyCap(label: String, held: Boolean, width: Dp) {
             color = if (held) Color.Black else Color.White,
             fontSize = 14.sp
         )
+    }
+}
+
+/** Small white crosshair at the centre of the screen. */
+@Composable
+private fun Crosshair(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(24.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val gap = 4.dp.toPx()
+        val len = 6.dp.toPx()
+        val stroke = 2.dp.toPx()
+        val color = Color.White
+        drawLine(color, Offset(cx - gap - len, cy), Offset(cx - gap, cy), stroke)
+        drawLine(color, Offset(cx + gap, cy), Offset(cx + gap + len, cy), stroke)
+        drawLine(color, Offset(cx, cy - gap - len), Offset(cx, cy - gap), stroke)
+        drawLine(color, Offset(cx, cy + gap), Offset(cx, cy + gap + len), stroke)
     }
 }
 

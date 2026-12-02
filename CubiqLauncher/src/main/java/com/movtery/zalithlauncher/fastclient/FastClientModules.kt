@@ -34,6 +34,7 @@ object FastClientModules {
     var clockEnabled by mutableStateOf(false)
     var batteryEnabled by mutableStateOf(false)
     var ramEnabled by mutableStateOf(false)
+    var crosshairEnabled by mutableStateOf(false)
     /** Applies lighter Minecraft settings at launch (uncapped FPS, no vsync, fast graphics). */
     var fpsBoostEnabled by mutableStateOf(false)
         private set
@@ -89,6 +90,7 @@ object FastClientModules {
             clockEnabled = prefs.getBoolean("clock", false)
             batteryEnabled = prefs.getBoolean("battery", false)
             ramEnabled = prefs.getBoolean("ram", false)
+            crosshairEnabled = prefs.getBoolean("crosshair", false)
             fpsBoostEnabled = prefs.getBoolean("fps_boost", false)
         } catch (_: Exception) {
             // Keep the default positions if storage is unavailable.
