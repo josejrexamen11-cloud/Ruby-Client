@@ -27,7 +27,7 @@ object FastClientModInstaller {
             File(version.getGameDir(), CONFIG_NAME).writeText(
                 "block_overlay=${FastClientModules.blockOverlayEnabled}\n"
             )
-            if (target.exists()) return
+            // Overwrite on every launch so an updated bundled jar reaches existing instances.
             modsDir.mkdirs()
             context.assets.open(ASSET_PATH).use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
