@@ -123,6 +123,75 @@ object FastClientModules {
         hudEditing = false
     }
 
+    /** Latest ping to the joined server in milliseconds, or null if unknown. */
+    var pingMs by mutableStateOf<Long?>(null)
+        private set
+
+    private val pressedKeys: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    /** Time of each key's last press, so quick taps stay lit long enough to be seen. */
+    private val lastDownAt = ConcurrentHashMap<Int, Long>()
+    private const val FLASH_MS = 180L
+    private val clickTimes = ConcurrentLinkedDeque<Long>()
+    private const val CPS_WINDOW_MS = 1000L
+    private const val PING_INTERVAL_MS = 3000L
+    private const val MOUSE_BASE = -1000
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var pingJob: Job? = null
+    @Volatile private var serverAddress: String? = null
+
+    @JvmStatic
+    fun onKey(keycode: Int, isDown: Boolean) {
+        if (isDown) {
+            pressedKeys.add(keycode)
+            lastDownAt[keycode] = System.currentTimeMillis()
+        } else {
+            pressedKeys.remove(keycode)
+        }
+    }
+
+    @JvmStatic
+    fun onMouse(button: Int, isDown: Boolean) {
+        val code = MOUSE_BASE - button
+        if (isDown) {
+            pressedKeys.add(code)
+            lastDownAt[code] = System.currentTimeMillis()
+            clickTimes.addLast(System.currentTimeMillis())
+            trimClicks()
+        } else {
+            pressedKeys.remove(code)
+        }
+    }
+
+    /** True while the given key or mouse code is held (mouse buttons use [mouseCode]). */
+    fun isHeld(code: Int): Boolean =
+        pressedKeys.contains(code) || System.currentTimeMillis() - (lastDownAt[code] ?: 0L) < FLASH_MS
+
+    /** Internal code for a mouse button, kept apart from keyboard keycodes. */
+    fun mouseCode(button: Int): Int = MOUSE_BASE - button
+
+    /** Called when a game starts with a server address; pass null to stop pinging. */
+    fun setServer(address: String?) {
+        serverAddress = address
+        pingJob?.cancel()
+        pingJob = null
+        pingMs = null
+        if (address.isNullOrBlank()) return
+        pingJob = scope.launch {
+            while (isActive) {
+                if (pingEnabled) {
+                    pingMs = try {
+                        val resolved = ServerAddress.parse(address).resolve()
+                        pingServer(resolved, timeoutMillis = 3000L).pingMs
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+                delay(PING_INTERVAL_MS)
+            }
+        }
+    }
+
     /** Stores one module flag so it survives restarts. */
     fun setFlag(name: String, value: Boolean) {
         try {
