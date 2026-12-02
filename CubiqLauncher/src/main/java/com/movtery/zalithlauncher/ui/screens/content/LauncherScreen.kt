@@ -173,6 +173,9 @@ fun LauncherScreen(
 
         var showVersionMenu by remember { mutableStateOf(false) }
         val context = LocalContext.current
+        LaunchedEffect(Unit) {
+            com.movtery.zalithlauncher.fastclient.FirstRunInstall.run(context)
+        }
 
         val toAccountManageScreen = {
             LauncherNavState.selectedBottomNav = 3 // Switch directly to custom Profile tab
