@@ -12,6 +12,7 @@ object FastClientModInstaller {
     private const val ASSET_PATH = "fastclient/moon-fastclient.jar"
     private const val TARGET_NAME = "moon-fastclient.jar"
     private const val SUPPORTED_MC = "1.20.1"
+    private const val CONFIG_NAME = "fastclient.properties"
 
     /** Silently does nothing if the bundled jar is absent (e.g. the mod build has not run yet). */
     fun installIfMissing(context: Context, version: Version, modsDir: File) {
@@ -22,6 +23,10 @@ object FastClientModInstaller {
                 if (target.exists()) target.delete()
                 return
             }
+            // The mod reads this at game start, so rewrite it on every launch.
+            File(version.getGameDir(), CONFIG_NAME).writeText(
+                "block_overlay=${FastClientModules.blockOverlayEnabled}\n"
+            )
             if (target.exists()) return
             modsDir.mkdirs()
             context.assets.open(ASSET_PATH).use { input ->

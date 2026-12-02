@@ -35,6 +35,8 @@ object FastClientModules {
     var batteryEnabled by mutableStateOf(false)
     var ramEnabled by mutableStateOf(false)
     var crosshairEnabled by mutableStateOf(false)
+    /** Outlines the block under the crosshair. Works on Minecraft 1.20.1 only (Fabric mod). */
+    var blockOverlayEnabled by mutableStateOf(false)
     /** Applies lighter Minecraft settings at launch (uncapped FPS, no vsync, fast graphics). */
     var fpsBoostEnabled by mutableStateOf(false)
         private set
@@ -91,6 +93,7 @@ object FastClientModules {
             batteryEnabled = prefs.getBoolean("battery", false)
             ramEnabled = prefs.getBoolean("ram", false)
             crosshairEnabled = prefs.getBoolean("crosshair", false)
+            blockOverlayEnabled = prefs.getBoolean("block_overlay", false)
             fpsBoostEnabled = prefs.getBoolean("fps_boost", false)
         } catch (_: Exception) {
             // Keep the default positions if storage is unavailable.

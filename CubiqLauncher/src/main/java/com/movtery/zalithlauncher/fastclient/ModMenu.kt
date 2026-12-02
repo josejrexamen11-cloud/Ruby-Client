@@ -177,6 +177,15 @@ private fun buildModules(): List<ModuleEntry> = listOf(
         }
     ),
     ModuleEntry(
+        name = "Block Overlay",
+        description = "Outlines the block you look at. Minecraft 1.20.1 only.",
+        enabled = FastClientModules.blockOverlayEnabled,
+        onToggle = {
+            FastClientModules.blockOverlayEnabled = !FastClientModules.blockOverlayEnabled
+            FastClientModules.setFlag("block_overlay", FastClientModules.blockOverlayEnabled)
+        }
+    ),
+    ModuleEntry(
         name = "RAM",
         description = "Memory used by the game process.",
         enabled = FastClientModules.ramEnabled,
