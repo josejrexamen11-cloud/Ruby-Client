@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -87,7 +86,9 @@ fun FastClientHud(modifier: Modifier = Modifier) {
 
     if (!keystrokes && !cps && !ping && !fps && !clock && !battery && !ram && !crosshair && !editing) return
 
-    key(tick) {
+    // Reading tick here redraws the HUD every 40 ms without recreating the modules,
+    // so a drag in progress is not cancelled.
+    run {
         // While editing, the HUD sits above the touch controls so its modules can be dragged.
         Box(modifier = modifier.fillMaxSize().zIndex(if (editing) 10f else 0f)) {
             if (editing) {
