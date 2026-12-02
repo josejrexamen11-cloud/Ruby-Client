@@ -1,5 +1,8 @@
 package com.movtery.zalithlauncher.fastclient
 
+// Tab row, dark panel and card styling adapted from the MIT-licensed "Lunar Client"
+// Tampermonkey script by DS Client (GEORGECR), which restyles the bloxd.io web game.
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +52,7 @@ private data class ModuleEntry(
 fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
     FastClientModules.ensureHudPositionLoaded()
     var query by remember { mutableStateOf("") }
+    var tab by remember { mutableStateOf(0) }
     val modules = listOf(
         ModuleEntry(
             name = "Keystrokes",
@@ -167,7 +171,9 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 )
             }
 
-            LazyColumn(
+            TabRow(selected = tab, onSelect = { tab = it })
+
+            if (tab == 0) LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -178,6 +184,16 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                     item {
                         Text(text = "No mods match \"$query\".", color = Color(0x88FFFFFF), fontSize = 13.sp)
                     }
+                }
+            }
+
+            if (tab != 0) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = if (tab == 1) "Settings are coming soon." else "Cosmetics are coming soon.",
+                        color = Color(0x88FFFFFF),
+                        fontSize = 13.sp
+                    )
                 }
             }
 
@@ -194,6 +210,29 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = "Edit HUD", color = Color.Black, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabRow(selected: Int, onSelect: (Int) -> Unit) {
+    val labels = listOf("MODS", "SETTINGS", "COSMETICS")
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        labels.forEachIndexed { index, label ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (index == selected) Color(0xFFA52D2D) else CARD)
+                    .clickable { onSelect(index) }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
