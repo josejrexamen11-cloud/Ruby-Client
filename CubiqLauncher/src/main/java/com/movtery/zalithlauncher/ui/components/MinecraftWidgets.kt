@@ -455,13 +455,13 @@ fun MinecraftPCBottomNavBar(
                 icon = { isSel ->
                     Image(
                         painter = painterResource(R.drawable.ic_mc_pc_profile),
-                        contentDescription = "Profile",
+                        contentDescription = "Accounts",
                         modifier = Modifier
                             .size(26.dp)
                             .clip(RoundedCornerShape(2.dp))
                     )
                 },
-                label = "Profile",
+                label = "Accounts",
                 isSelected = selectedItem == 3,
                 onClick = { onItemSelected(3) }
             )

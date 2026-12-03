@@ -240,7 +240,7 @@ fun LandscapeLauncherLayout(
                     onClick = { onSelectTab(2, -1) }
                 )
                 LandscapeNavButton(
-                    label = "Profile",
+                    label = "Accounts",
                     iconRes = R.drawable.ic_mc_pc_profile,
                     isActive = activeLandscapeIndex == 6,
                     onClick = { onSelectTab(3, -1) }
