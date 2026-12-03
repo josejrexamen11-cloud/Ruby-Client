@@ -60,6 +60,16 @@ fun MinecraftModsScreen(
 ) {
     val categories = listOf(
         ContentCategory(
+            title = "Versions",
+            subtitle = "Open your installed Minecraft versions",
+            iconRes = R.drawable.ic_sports_esports_outlined,
+            badge = "Installations",
+            onClick = {
+                com.movtery.zalithlauncher.ui.screens.content.LauncherNavState.activeTab = 0
+                com.movtery.zalithlauncher.ui.screens.content.LauncherNavState.selectedBottomNav = 1
+            }
+        ),
+        ContentCategory(
             title = "Modpacks",
             subtitle = "Browse & install CurseForge and Modrinth modpacks",
             iconRes = R.drawable.ic_package_2_outlined,
@@ -93,15 +103,6 @@ fun MinecraftModsScreen(
             badge = "Textures",
             onClick = {
                 backStackViewModel.navigateToDownload(backStackViewModel.downloadResourcePackScreen)
-            }
-        ),
-        ContentCategory(
-            title = "Game Versions",
-            subtitle = "Install official releases, snapshots, Fabric, Forge & Quilt",
-            iconRes = R.drawable.ic_sports_esports_outlined,
-            badge = "Installer",
-            onClick = {
-                backStackViewModel.navigateToDownload(backStackViewModel.downloadGameScreen)
             }
         ),
         ContentCategory(

@@ -357,7 +357,7 @@ private fun ModsGrid(
 private fun ModCard(entry: ModuleEntry, onOptions: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
-            .height(150.dp)
+            .height(170.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(CARD_BG)
             .border(1.dp, if (entry.enabled) RUBY_RED_DARK else CARD_BORDER, RoundedCornerShape(12.dp))
@@ -371,7 +371,7 @@ private fun ModCard(entry: ModuleEntry, onOptions: () -> Unit, modifier: Modifie
         ) {
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(36.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(if (entry.enabled) RUBY_RED else Color(0x33FFFFFF)),
                 contentAlignment = Alignment.Center
