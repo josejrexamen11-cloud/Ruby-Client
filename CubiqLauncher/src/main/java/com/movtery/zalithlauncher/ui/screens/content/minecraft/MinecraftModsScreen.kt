@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.ui.components.MinecraftButton
 import com.movtery.zalithlauncher.ui.components.MinecraftButtonStyle
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
@@ -58,17 +60,8 @@ fun MinecraftModsScreen(
     navigateToVersions: (Version) -> Unit,
     onBackClick: () -> Unit
 ) {
+    val installedVersions by VersionsManager.versions.collectAsStateWithLifecycle()
     val categories = listOf(
-        ContentCategory(
-            title = "Versions",
-            subtitle = "Open your installed Minecraft versions",
-            iconRes = R.drawable.ic_sports_esports_outlined,
-            badge = "Installations",
-            onClick = {
-                com.movtery.zalithlauncher.ui.screens.content.LauncherNavState.activeTab = 0
-                com.movtery.zalithlauncher.ui.screens.content.LauncherNavState.selectedBottomNav = 1
-            }
-        ),
         ContentCategory(
             title = "Modpacks",
             subtitle = "Browse & install CurseForge and Modrinth modpacks",
@@ -172,6 +165,76 @@ fun MinecraftModsScreen(
                             .width(110.dp)
                             .height(34.dp)
                     )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Installed versions, listed at the top (e.g. 26.3)
+            Text(
+                text = "VERSIONS",
+                color = Color(0xFFAAAAAA),
+                fontFamily = MinecraftFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.Start)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            if (installedVersions.isEmpty()) {
+                Text(
+                    text = "No versions installed yet. Install one from Installations.",
+                    color = Color(0xFFAAAAAA),
+                    fontFamily = MinecraftFontFamily,
+                    fontSize = 11.sp
+                )
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    installedVersions.forEach { version ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(Color(0xFF1E1E20))
+                                .border(BorderStroke(1.dp, Color(0xFF333333)), RoundedCornerShape(3.dp))
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = version.getVersionName(),
+                                    color = Color.White,
+                                    fontFamily = MinecraftFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "Installed",
+                                    color = Color(0xFFAAAAAA),
+                                    fontFamily = MinecraftFontFamily,
+                                    fontSize = 10.5.sp
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            MinecraftButton(
+                                onClick = { navigateToVersions(version) },
+                                style = MinecraftButtonStyle.GREEN,
+                                text = "MANAGE",
+                                fontSize = 10.5.sp,
+                                modifier = Modifier
+                                    .width(84.dp)
+                                    .height(32.dp)
+                            )
+                        }
+                    }
                 }
             }
 
