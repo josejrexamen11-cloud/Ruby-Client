@@ -14,6 +14,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.movtery.zalithlauncher.ui.components.liquidGlass
+import com.movtery.zalithlauncher.ui.components.LiquidGlassButton
+import com.movtery.zalithlauncher.ui.components.LiquidGlassIconButton
+import com.movtery.zalithlauncher.ui.components.LiquidGlassSettings
+import com.movtery.zalithlauncher.ui.components.LiquidGlassSwitchPill
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -158,7 +162,7 @@ fun LandscapeLauncherLayout(
             modifier = Modifier
                 .width(210.dp)
                 .fillMaxHeight()
-                .liquidGlass(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp), tint = Color(0x66141517))
+                .liquidGlass(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp), tint = Color(0x66300812))
                 .padding(vertical = 10.dp, horizontal = 8.dp)
         ) {
             // User Header Profile Pill
@@ -610,14 +614,13 @@ private fun LandscapePlayScreen(
                     }
 
                     // Right: Textured Minecraft Green PLAY Button
-                    MinecraftButton(
+                    LiquidGlassButton(
+                        text = if (isRefreshingVersions) "..." else "PLAY",
                         onClick = {
                             com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                             onPlayClick()
                         },
-                        style = MinecraftButtonStyle.GREEN,
-                        isLoading = isRefreshingVersions,
-                        text = "PLAY",
+                        tint = Color(0x99E0233C),
                         fontSize = 18.sp,
                         modifier = Modifier
                             .width(220.dp)
@@ -646,36 +649,32 @@ private fun LandscapeTopRightActions(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        LiquidGlassSwitchPill()
+
         // FILES Button
-        MinecraftButton(
+        LiquidGlassButton(
+            text = "Files",
             onClick = {
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 onOpenFiles()
             },
-            style = MinecraftButtonStyle.STONE,
-            text = "FILES",
-            fontSize = 11.sp,
-            modifier = Modifier
-                .height(32.dp)
-                .widthIn(min = 64.dp)
+            modifier = Modifier.height(36.dp)
         )
 
         // MULTIPLAYER Button
-        MinecraftButton(
+        LiquidGlassButton(
+            text = "Multiplayer",
             onClick = {
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 onOpenMultiplayer()
             },
-            style = MinecraftButtonStyle.GREEN,
-            text = "MULTIPLAYER",
-            fontSize = 11.sp,
-            modifier = Modifier
-                .height(32.dp)
-                .widthIn(min = 96.dp)
+            modifier = Modifier.height(36.dp)
         )
 
         // Orientation Toggle Button (placed at far right edge)
-        MinecraftButton(
+        LiquidGlassIconButton(
+            painter = painterResource(R.drawable.ic_screen_rotation),
+            contentDescription = "Rotate Screen",
             onClick = {
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 val currentOrientation = activity?.resources?.configuration?.orientation
@@ -687,18 +686,8 @@ private fun LandscapeTopRightActions(
                     com.movtery.zalithlauncher.setting.AllSettings.launcherOrientationLock.save("portrait")
                 }
             },
-            style = MinecraftButtonStyle.STONE,
-            modifier = Modifier
-                .height(32.dp)
-                .width(36.dp)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_screen_rotation),
-                contentDescription = "Rotate Screen",
-                tint = Color.White,
-                modifier = Modifier.size(16.dp)
-            )
-        }
+            modifier = Modifier.height(36.dp)
+        )
     }
 }
 
@@ -712,10 +701,10 @@ private fun LandscapeNavButton(
     isActive: Boolean,
     onClick: () -> Unit
 ) {
-    val bgModifier = if (isActive) {
-        Modifier.liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x662E7D1F))
-    } else {
-        Modifier.background(Color.Transparent)
+    val bgModifier = when {
+        isActive -> Modifier.liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x88E0233C))
+        LiquidGlassSettings.enabled -> Modifier.liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x33300812))
+        else -> Modifier.background(Color.Transparent)
     }
 
     Row(
