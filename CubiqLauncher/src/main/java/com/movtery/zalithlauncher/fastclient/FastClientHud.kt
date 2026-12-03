@@ -19,7 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +36,6 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import org.lwjgl.glfw.CallbackBridge
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -76,11 +78,11 @@ fun FastClientHud(modifier: Modifier = Modifier) {
 
     remember { FastClientModules.ensureHudPositionLoaded() }
 
-    // Redraws about every 40 ms so key flashes and the counters stay current.
-    val tick by produceState(initialValue = 0L) {
+    // Advances once per display frame so key flashes, the clock and the counters stay current.
+    var tick by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(Unit) {
         while (true) {
-            value = value + 1L
-            delay(40L)
+            withFrameNanos { tick++ }
         }
     }
 
