@@ -55,7 +55,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -389,6 +392,17 @@ private fun LandscapePlayScreen(
             alignment = Alignment.Center
         )
 
+        // Ruby red wash over the artwork
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(Color(0x66E0233C), Color(0xCC4A0010))
+                    )
+                )
+        )
+
         // Gradient overlay for contrast
         Box(
             modifier = Modifier
@@ -412,17 +426,31 @@ private fun LandscapePlayScreen(
                 .padding(top = 10.dp, end = 12.dp)
         )
 
-        // Centered Minecraft Java Edition Logo
-        Image(
-            painter = painterResource(R.drawable.img_mc_java_logo),
-            contentDescription = "Minecraft Java Edition",
+        // Centered RUBY CLIENT logo
+        Row(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 52.dp)
-                .height(76.dp)
-                .widthIn(max = 340.dp),
-            contentScale = ContentScale.Fit
-        )
+                .padding(top = 44.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "RUBY",
+                color = Color(0xFFE0233C),
+                fontSize = 44.sp,
+                fontWeight = FontWeight.Black,
+                fontStyle = FontStyle.Italic,
+                style = TextStyle(shadow = Shadow(color = Color(0xFFFF2A45), blurRadius = 24f))
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = "CLIENT",
+                color = Color(0xFFF2F2F2),
+                fontSize = 44.sp,
+                fontWeight = FontWeight.Black,
+                fontStyle = FontStyle.Italic,
+                style = TextStyle(shadow = Shadow(color = Color(0xFF000000), blurRadius = 16f))
+            )
+        }
 
         // Floating Bottom Dock
         Box(
