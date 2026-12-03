@@ -217,6 +217,8 @@ class SplashActivity : BaseAppCompatActivity() {
                     }
                 }
             jobs.joinAll()
+            // Ruby Setup also installs 1.21.11 Fabric, so it is ready on the main screen.
+            com.movtery.zalithlauncher.fastclient.FirstRunInstall.runDuringSetup(this@SplashActivity)
         }.invokeOnCompletion {
             AllSettings.javaRuntime.apply {
                 //检查并设置默认的Java环境
