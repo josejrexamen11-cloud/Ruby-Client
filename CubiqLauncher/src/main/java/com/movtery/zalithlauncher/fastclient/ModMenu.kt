@@ -5,6 +5,7 @@ package com.movtery.zalithlauncher.fastclient
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import com.movtery.zalithlauncher.ui.components.liquidGlass
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -85,7 +86,7 @@ fun ModMenuDialog(onDismiss: () -> Unit, onEditHud: () -> Unit = {}) {
                 .fillMaxWidth(0.95f)
                 .fillMaxHeight(0.92f)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MENU_BG)
+                .liquidGlass(RoundedCornerShape(16.dp), tint = Color(0xD90B0B0B))
                 .border(2.dp, RUBY_RED, RoundedCornerShape(16.dp))
         ) {
             Header(onClose = onDismiss)
@@ -259,7 +260,7 @@ private fun Sidebar(selected: MenuTab, onSelect: (MenuTab) -> Unit, onEditHud: (
         modifier = Modifier
             .width(190.dp)
             .fillMaxHeight()
-            .background(SIDEBAR_BG)
+            .liquidGlass(RoundedCornerShape(topEnd = 0.dp, bottomEnd = 0.dp), tint = Color(0x990F0F0F))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -359,7 +360,7 @@ private fun ModCard(entry: ModuleEntry, onOptions: () -> Unit, modifier: Modifie
         modifier = modifier
             .height(170.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(CARD_BG)
+            .liquidGlass(RoundedCornerShape(12.dp), tint = Color(0x99161616))
             .border(1.dp, if (entry.enabled) RUBY_RED_DARK else CARD_BORDER, RoundedCornerShape(12.dp))
             .padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)

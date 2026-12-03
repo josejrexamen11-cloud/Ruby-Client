@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import com.movtery.zalithlauncher.ui.components.liquidGlass
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,8 +158,7 @@ fun LandscapeLauncherLayout(
             modifier = Modifier
                 .width(210.dp)
                 .fillMaxHeight()
-                .background(Color(0xFF141517))
-                .border(BorderStroke(1.dp, Color(0xFF232528)))
+                .liquidGlass(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp), tint = Color(0x66141517))
                 .padding(vertical = 10.dp, horizontal = 8.dp)
         ) {
             // User Header Profile Pill
@@ -493,9 +493,7 @@ private fun LandscapePlayScreen(
                         Row(
                             modifier = Modifier
                                 .height(48.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFF16181B))
-                                .border(BorderStroke(1.5.dp, Color(0xFF32353A)), RoundedCornerShape(6.dp))
+                                .liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x8816181B))
                             .clickable {
                                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                                 onShowVersionMenuChange(true)
@@ -715,9 +713,7 @@ private fun LandscapeNavButton(
     onClick: () -> Unit
 ) {
     val bgModifier = if (isActive) {
-        Modifier
-            .background(Color(0xFF1E3A19), RoundedCornerShape(6.dp))
-            .border(BorderStroke(1.5.dp, Color(0xFFFFFFFF)), RoundedCornerShape(6.dp))
+        Modifier.liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x662E7D1F))
     } else {
         Modifier.background(Color.Transparent)
     }
