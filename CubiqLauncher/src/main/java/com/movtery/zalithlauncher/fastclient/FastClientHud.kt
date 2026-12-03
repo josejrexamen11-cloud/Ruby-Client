@@ -47,7 +47,7 @@ private const val KEY_D = 68   // 'D'
 private const val KEY_SPACE = 32   // space bar
 private val KEY_SIZE = 40.dp
 private val KEY_GAP = 3.dp
-private val ACCENT = Color(0xFF55C7FF)
+private val ACCENT = Color(0xFFE0233C)   // Ruby red for the HUD editor
 private val EDIT_BAR = Color(0xF0282828)
 
 /** Where each module sits before it is dragged: x and y in dp from the top-left corner. */
@@ -183,7 +183,7 @@ private fun EditBar(modifier: Modifier = Modifier) {
                 .clickable { FastClientModules.saveHudEdit() }
                 .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
-            Text(text = "Save", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(text = "Save", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         Box(
             modifier = Modifier
