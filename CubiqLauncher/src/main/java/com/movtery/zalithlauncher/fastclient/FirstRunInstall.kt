@@ -5,7 +5,6 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.screens.content.minecraft.InstallationDownloadManager
-import kotlinx.coroutines.delay
 
 /** Installs Minecraft 1.21.11 with Fabric once, on a fresh install with no versions present. */
 object FirstRunInstall {
@@ -14,7 +13,7 @@ object FirstRunInstall {
     private const val VERSION = "1.21.11"
     private const val LOADER = "Fabric"
 
-    /** Call once when the launcher screen appears. Waits briefly so the version list can load first. */
+    /** Call once when the launcher screen appears. Starts the install immediately. */
     suspend fun run(context: Context) {
         val prefs = try {
             GlobalContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -22,9 +21,10 @@ object FirstRunInstall {
             return
         }
         if (prefs.getBoolean(KEY_DONE, false)) return
-        delay(3000L)
         prefs.edit().putBoolean(KEY_DONE, true).apply()
         if (VersionsManager.versions.value.isNotEmpty()) return
+        // Start at once and keep the blocking dialog hidden; progress shows in the Installations list.
+        InstallationDownloadManager.dismissToBackground()
         InstallationDownloadManager.startInstallation(
             context = context,
             name = "$VERSION $LOADER",
