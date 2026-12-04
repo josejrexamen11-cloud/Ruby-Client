@@ -236,19 +236,11 @@ fun LandscapeLauncherLayout(
                     onClick = { onSelectTab(1, 0) }
                 )
                 LandscapeNavButton(
-                    label = "Versions",
-                    iconRes = R.drawable.ic_sports_esports_outlined,
-                    isActive = false,
-                    onClick = { onSelectTab(2, -1) }
-                )
-                LandscapeNavButton(
                     label = "Skins",
                     iconRes = R.drawable.ic_mc_steve_head,
                     isActive = activeLandscapeIndex == 2,
                     onClick = { onSelectTab(1, 1) }
                 )
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 // Group 2: Community & Launcher Settings
                 LandscapeNavButton(

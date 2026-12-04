@@ -37,19 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
-import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.ui.components.LiquidGlassCardTint
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSettings
 import com.movtery.zalithlauncher.ui.components.liquidGlass
 import androidx.compose.ui.graphics.Shape
-import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
-import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -74,32 +67,6 @@ fun MinecraftModsScreen(
     navigateToVersions: (Version) -> Unit,
     onBackClick: () -> Unit
 ) {
-    val installedVersions by VersionsManager.versions.collectAsStateWithLifecycle()
-    val officialVersions by MinecraftVersions.allVersions.collectAsStateWithLifecycle()
-    val latestReleases = officialVersions
-        .filter { it.type == MinecraftVersion.Type.Release }
-        .sortedDescending()
-        .take(4)
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val versionScope = rememberCoroutineScope()
-    var versionsLoading by remember { mutableStateOf(false) }
-    var versionsError by remember { mutableStateOf<String?>(null) }
-    val reloadVersions: (Boolean) -> Unit = { force ->
-        versionScope.launch {
-            versionsLoading = true
-            versionsError = null
-            try {
-                MinecraftVersions.refreshVersions(force = force)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                versionsError = "Could not load versions: ${e.message ?: "unknown error"}"
-            } finally {
-                versionsLoading = false
-            }
-        }
-    }
-    LaunchedEffect(Unit) { reloadVersions(false) }
     val categories = listOf(
         ContentCategory(
             title = "Modpacks",
@@ -202,176 +169,6 @@ fun MinecraftModsScreen(
                             .width(110.dp)
                             .height(34.dp)
                     )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Installed versions, listed at the top (e.g. 26.3)
-            Text(
-                text = "VERSIONS",
-                color = Color(0xFFAAAAAA),
-                fontFamily = MinecraftFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.Start)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (installedVersions.isEmpty()) {
-                Text(
-                    text = "No versions installed yet. Install one from Installations.",
-                    color = Color(0xFFAAAAAA),
-                    fontFamily = MinecraftFontFamily,
-                    fontSize = 11.sp
-                )
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    installedVersions.forEach { version ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .cardSurface(RoundedCornerShape(3.dp))
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = version.getVersionName(),
-                                    color = Color.White,
-                                    fontFamily = MinecraftFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "Installed",
-                                    color = Color(0xFFAAAAAA),
-                                    fontFamily = MinecraftFontFamily,
-                                    fontSize = 10.5.sp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            MinecraftButton(
-                                onClick = { navigateToVersions(version) },
-                                style = MinecraftButtonStyle.GREEN,
-                                text = "MANAGE",
-                                fontSize = 10.5.sp,
-                                modifier = Modifier
-                                    .width(84.dp)
-                                    .height(32.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "AVAILABLE",
-                color = Color(0xFFAAAAAA),
-                fontFamily = MinecraftFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                modifier = Modifier.align(Alignment.Start)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            if (latestReleases.isNotEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    latestReleases.forEach { official ->
-                        val id = official.version.id
-                        val alreadyInstalled = installedVersions.any { it.getVersionName() == id }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .cardSurface(RoundedCornerShape(3.dp))
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = id,
-                                    color = Color.White,
-                                    fontFamily = MinecraftFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "Release",
-                                    color = Color(0xFFAAAAAA),
-                                    fontFamily = MinecraftFontFamily,
-                                    fontSize = 10.5.sp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            if (alreadyInstalled) {
-                                Text(
-                                    text = "INSTALLED",
-                                    color = Color(0xFFAAAAAA),
-                                    fontFamily = MinecraftFontFamily,
-                                    fontSize = 10.5.sp
-                                )
-                            } else {
-                                MinecraftButton(
-                                    onClick = {
-                                        InstallationDownloadManager.startInstallation(
-                                            context = context,
-                                            name = id,
-                                            version = id,
-                                            loader = "Vanilla",
-                                            iconRes = R.drawable.img_old_grass_block
-                                        )
-                                    },
-                                    style = MinecraftButtonStyle.GREEN,
-                                    text = "INSTALL",
-                                    fontSize = 10.5.sp,
-                                    modifier = Modifier
-                                        .width(84.dp)
-                                        .height(32.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = if (versionsLoading) "Loading versions..." else (versionsError ?: "No versions loaded yet."),
-                        color = Color(0xFFAAAAAA),
-                        fontFamily = MinecraftFontFamily,
-                        fontSize = 11.sp
-                    )
-                    if (!versionsLoading) {
-                        MinecraftButton(
-                            onClick = { reloadVersions(true) },
-                            style = MinecraftButtonStyle.STONE,
-                            text = "RETRY",
-                            fontSize = 10.5.sp,
-                            modifier = Modifier
-                                .width(100.dp)
-                                .height(32.dp)
-                        )
-                    }
                 }
             }
 
