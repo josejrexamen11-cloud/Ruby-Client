@@ -842,95 +842,17 @@ fun GameScreen(
                 shadowElevation = 8.dp
             ) {
                 Column(
-                    modifier = Modifier
-                        .padding(14.dp),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Image(
-                        painter = painterResource(R.drawable.ruby_logo),
-                        contentDescription = "Ruby Client",
-                        modifier = Modifier
-                            .size(72.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                    )
+                    MinecraftPixelDonutSpinner(size = 32.dp)
                     Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = "RUBY CLIENT",
-                                fontFamily = MinecraftFontFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                color = Color(0xFFFF4D5E)
-                            )
-                            Text(
-                                text = "Starting Minecraft...",
-                                fontFamily = MinecraftFontFamily,
-                                fontSize = 10.sp,
-                                color = Color(0xFFCFA7AD)
-                            )
-                        }
-                        IconButton(
-                            onClick = { userDismissedLoadingDialog = true },
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = "Close",
-                                tint = Color.LightGray,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    MinecraftPixelDonutSpinner(
-                        size = 38.dp
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
                     Text(
-                        text = "Minecraft is loading. Please wait",
+                        text = "Starting Minecraft...",
                         fontFamily = MinecraftFontFamily,
                         fontSize = 12.sp,
-                        color = Color(0xFFE0E0E0),
-                        textAlign = TextAlign.Center
+                        color = Color(0xFFE0E0E0)
                     )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        MinecraftButton(
-                            text = "CLOSE",
-                            style = MinecraftButtonStyle.STONE,
-                            onClick = { userDismissedLoadingDialog = true },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(32.dp),
-                            fontSize = 11.sp
-                        )
-                        MinecraftButton(
-                            text = "DON'T SHOW AGAIN",
-                            style = MinecraftButtonStyle.GREEN,
-                            onClick = {
-                                AllSettings.showGameLoadingDialog.save(false)
-                                userDismissedLoadingDialog = true
-                            },
-                            modifier = Modifier
-                                .weight(1.4f)
-                                .height(32.dp),
-                            fontSize = 10.sp
-                        )
-                    }
                 }
             }
         }
