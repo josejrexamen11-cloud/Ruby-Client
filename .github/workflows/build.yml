@@ -52,7 +52,7 @@ jobs:
       - name: Build APK for ${{ matrix.arch }}
         run: |
           chmod +x gradlew
-          ./gradlew CubiqLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }}
+          ./gradlew -Plauncher_name="Ruby Client" CubiqLauncher:assemble${{ inputs.variant }} -Darch=${{ matrix.arch }}
 
       - name: Upload Release APK for ${{ matrix.arch }}
         if: inputs.variant == 'Release'
