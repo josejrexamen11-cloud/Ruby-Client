@@ -89,6 +89,7 @@ import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.AnimatedColumn
 import com.movtery.zalithlauncher.ui.components.IconTextButton
+import com.movtery.zalithlauncher.ui.components.LiquidGlassSettings
 import com.movtery.zalithlauncher.ui.components.MarqueeText
 import com.movtery.zalithlauncher.ui.components.RadioCard
 import com.movtery.zalithlauncher.ui.components.SimpleAlertDialog
@@ -213,6 +214,15 @@ fun LauncherSettingsScreen(
                         onValueChange = {
                             applyLanguage(it)
                         }
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        checked = LiquidGlassSettings.enabled,
+                        onCheckedChange = { LiquidGlassSettings.set(it) },
+                        title = "Liquid Glass",
+                        summary = "Glass look for cards, panels and buttons"
                     )
 
                     SwitchSettingsCard(
