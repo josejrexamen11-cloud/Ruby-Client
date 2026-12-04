@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.components.RubyClientLogo
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.ui.base.BaseScreen
 import com.movtery.zalithlauncher.ui.components.MinecraftBlockCard
@@ -80,14 +81,7 @@ fun UnpackScreen(
                         .padding(top = 16.dp, bottom = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(R.drawable.img_mc_java_logo),
-                        contentDescription = "Minecraft",
-                        modifier = Modifier
-                            .fillMaxWidth(0.90f)
-                            .height(64.dp),
-                        contentScale = ContentScale.Fit
-                    )
+                    RubyClientLogo(height = 52.dp, textSize = 30.sp)
                 }
 
                 Text(
@@ -113,7 +107,7 @@ fun UnpackScreen(
                         text = if (installing) {
                             "Extracting Minecraft Java runtimes, LWJGL libraries, and native assets..."
                         } else {
-                            "Ruby Client requires unpacking internal Java runtimes (Java 8, 17, 21), LWJGL libraries, and native assets to run Java Edition."
+                            "Ruby Client requires unpacking internal Java runtimes (Java 8, 17, 21), LWJGL libraries, and native assets to run Ruby Client."
                         },
                         color = Color(0xFFC0C0C0),
                         fontFamily = MinecraftFontFamily,

@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.ui.components.RubyClientLogo
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountsManager
 import com.movtery.zalithlauncher.game.account.getAccountTypeName
@@ -736,13 +737,10 @@ private fun MinecraftLaunchLoadingOverlay() {
             modifier = Modifier.padding(24.dp)
         ) {
             // Authentic 3D Minecraft Java Edition Logo
-            Image(
-                painter = painterResource(R.drawable.img_mc_java_logo),
-                contentDescription = "Minecraft Java Edition",
+            RubyClientLogo(
                 modifier = Modifier
                     .fillMaxWidth(0.85f)
-                    .height(68.dp),
-                contentScale = ContentScale.Fit
+                    .height(68.dp)
             )
 
             Spacer(modifier = Modifier.height(42.dp))
@@ -1522,15 +1520,12 @@ private fun HeroMinecraftCard(
             )
 
             // Minecraft Java Edition Typography Logo positioned in upper area
-            Image(
-                painter = painterResource(R.drawable.img_mc_java_logo),
-                contentDescription = "Minecraft Java Edition",
+            RubyClientLogo(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 18.dp)
                     .fillMaxWidth(0.82f)
-                    .height(68.dp),
-                contentScale = ContentScale.Fit
+                    .height(68.dp)
             )
 
             // Scrim gradient for contrast at the bottom where version selector sits

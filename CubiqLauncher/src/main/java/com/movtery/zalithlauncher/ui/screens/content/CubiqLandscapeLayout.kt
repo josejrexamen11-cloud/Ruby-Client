@@ -14,6 +14,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.movtery.zalithlauncher.ui.components.liquidGlass
+import com.movtery.zalithlauncher.ui.components.RubyClientLogo
 import com.movtery.zalithlauncher.ui.components.LiquidGlassButton
 import com.movtery.zalithlauncher.ui.components.LiquidGlassIconButton
 import com.movtery.zalithlauncher.ui.components.LiquidGlassSettings
@@ -490,30 +491,13 @@ private fun LandscapePlayScreen(
         )
 
         // Centered RUBY CLIENT logo
-        Row(
+        RubyClientLogo(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 44.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "RUBY",
-                color = Color(0xFFE0233C),
-                fontSize = 44.sp,
-                fontWeight = FontWeight.Black,
-                fontStyle = FontStyle.Italic,
-                style = TextStyle(shadow = Shadow(color = Color(0xFFFF2A45), blurRadius = 24f))
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = "CLIENT",
-                color = Color(0xFFF2F2F2),
-                fontSize = 44.sp,
-                fontWeight = FontWeight.Black,
-                fontStyle = FontStyle.Italic,
-                style = TextStyle(shadow = Shadow(color = Color(0xFF000000), blurRadius = 16f))
-            )
-        }
+                .padding(top = 36.dp),
+            height = 72.dp,
+            textSize = 40.sp
+        )
 
         // Floating Bottom Dock
         Box(
