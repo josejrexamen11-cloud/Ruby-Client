@@ -166,7 +166,7 @@ fun LandscapeLauncherLayout(
         // 1. Left Vertical Navigation Sidebar
         Column(
             modifier = Modifier
-                .width(210.dp)
+                .width(250.dp)
                 .fillMaxHeight()
                 .liquidGlass(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp), tint = Color(0x66300812))
                 .padding(vertical = 10.dp, horizontal = 8.dp)
@@ -183,13 +183,13 @@ fun LandscapeLauncherLayout(
             ) {
                 val skinFile = account?.getSkinFile()
                 if (account != null && skinFile != null && skinFile.exists()) {
-                    PlayerFace(account = account, avatarSize = 34.dp)
+                    PlayerFace(account = account, avatarSize = 42.dp)
                 } else {
                     Image(
                         painter = painterResource(R.drawable.ic_mc_pc_profile),
                         contentDescription = "Player Face",
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(42.dp)
                             .clip(RoundedCornerShape(4.dp)),
                         contentScale = ContentScale.Fit
                     )
@@ -200,7 +200,7 @@ fun LandscapeLauncherLayout(
                         color = Color.White,
                         fontFamily = MinecraftFontFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 12.5.sp,
+                        fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -427,42 +427,13 @@ private fun LandscapePlayScreen(
             )
         }
 
-        // Background controls, top left
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 12.dp, top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            MinecraftButton(
-                onClick = { pickBackground.launch("image/*") },
-                style = MinecraftButtonStyle.STONE,
-                text = "CHANGE BACKGROUND",
-                fontSize = 11.sp,
-                modifier = Modifier.height(32.dp)
-            )
-            if (hasCustomBg) {
-                MinecraftButton(
-                    onClick = {
-                        runCatching { customBgFile.delete() }
-                        bgRevision++
-                    },
-                    style = MinecraftButtonStyle.STONE,
-                    text = "DEFAULT",
-                    fontSize = 11.sp,
-                    modifier = Modifier.height(32.dp)
-                )
-            }
-        }
-
         // Ruby red wash over the artwork
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(Color(0x66E0233C), Color(0xCC4A0010))
+                        colors = listOf(Color(0x88E0233C), Color(0xCC4A0010))
                     )
                 )
         )
@@ -495,8 +466,8 @@ private fun LandscapePlayScreen(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 36.dp),
-            height = 72.dp,
-            textSize = 40.sp
+            height = 88.dp,
+            textSize = 50.sp
         )
 
         // Floating Bottom Dock
@@ -539,7 +510,7 @@ private fun LandscapePlayScreen(
                     Box {
                         Row(
                             modifier = Modifier
-                                .height(48.dp)
+                                .height(56.dp)
                                 .liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x8816181B))
                             .clickable {
                                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
@@ -667,7 +638,7 @@ private fun LandscapePlayScreen(
                         text = "PLAY",
                         fontSize = 18.sp,
                         modifier = Modifier
-                            .width(220.dp)
+                            .width(280.dp)
                             .height(48.dp)
                     )
                 }
@@ -781,7 +752,7 @@ private fun LandscapeNavButton(
         Image(
             painter = painterResource(iconRes),
             contentDescription = label,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(30.dp)
         )
 
         Text(
@@ -789,7 +760,7 @@ private fun LandscapeNavButton(
             color = if (isActive) Color.White else Color(0xFFAAAAAA),
             fontFamily = MinecraftFontFamily,
             fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-            fontSize = 13.sp
+            fontSize = 15.sp
         )
     }
 }
