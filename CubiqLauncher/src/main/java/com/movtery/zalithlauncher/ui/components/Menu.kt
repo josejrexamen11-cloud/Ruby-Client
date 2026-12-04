@@ -185,6 +185,8 @@ fun MenuSubscreen(
 fun DualMenuSubscreen(
     state: MenuState,
     closeScreen: () -> Unit,
+    /** Width of each panel as a share of the screen. Landscape menus use wider panels. */
+    panelWidthFraction: Float = 1f / 3f,
     shape: Shape = RoundedCornerShape(4.dp),
     backgroundColor: Color = Color.Black.copy(alpha = 0.25f),
     titleHeight: Dp = 48.dp,
@@ -219,7 +221,7 @@ fun DualMenuSubscreen(
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
-                .fillMaxWidth(fraction = 1f / 3f)
+                .fillMaxWidth(fraction = panelWidthFraction)
                 .fillMaxHeight()
                 .padding(top = 12.dp, start = 12.dp, bottom = 12.dp)
         ) {
@@ -256,7 +258,7 @@ fun DualMenuSubscreen(
         Box(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .fillMaxWidth(fraction = 1f / 3f)
+                .fillMaxWidth(fraction = panelWidthFraction)
                 .fillMaxHeight()
                 .padding(top = 12.dp, end = 12.dp, bottom = 12.dp)
         ) {

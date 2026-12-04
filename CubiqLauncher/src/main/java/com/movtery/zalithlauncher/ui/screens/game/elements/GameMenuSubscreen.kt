@@ -124,6 +124,7 @@ fun GameMenuSubscreen(
     DualMenuSubscreen(
         state = state,
         closeScreen = closeScreen,
+        panelWidthFraction = 0.5f,
         leftMenuContent = {
             val pagerState = rememberPagerState(pageCount = { controlTabs.size })
 
