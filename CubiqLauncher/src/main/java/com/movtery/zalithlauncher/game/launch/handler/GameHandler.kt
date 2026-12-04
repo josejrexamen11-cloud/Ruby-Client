@@ -57,6 +57,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.libsdl.app.SDLActivity
 import org.lwjgl.glfw.CallbackBridge
 
+/** Resource pack file name for the Ruby title screen (logo, panorama, splashes). */
+private const val RUBY_TITLE_PACK = "RubyClientTitle.zip"
+
 class GameHandler(
     val activity: Activity,
     config: LaunchConfig,
@@ -87,6 +90,33 @@ class GameHandler(
      */
     private var logState by mutableStateOfLog()
 
+    /**
+     * Copies the bundled Ruby title screen pack into the instance and turns it on,
+     * keeping any resource packs the player already has enabled.
+     */
+    private fun installRubyTitlePack() {
+        runCatching {
+            val dir = java.io.File(version.getGameDir(), "resourcepacks").apply { mkdirs() }
+            val target = java.io.File(dir, RUBY_TITLE_PACK)
+            activity.assets.open("fastclient/ruby_title_pack.zip").use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+            val entry = "file/$RUBY_TITLE_PACK"
+            val current = MCOptions.get("resourcePacks")
+                ?.trim()
+                ?.removePrefix("[")
+                ?.removeSuffix("]")
+                ?.split(",")
+                ?.map { it.trim().removeSurrounding("\"") }
+                ?.filter { it.isNotEmpty() }
+                ?: listOf("vanilla")
+            if (entry !in current) {
+                MCOptions.set("resourcePacks", current + entry)
+            }
+            MCOptions.save()
+        }
+    }
+
     override suspend fun execute(
         surface: Surface,
         screenSize: IntSize,
@@ -95,6 +125,8 @@ class GameHandler(
         ZLBridge.setupBridgeWindow(surface)
 
         MCOptions.setup(activity, version)
+
+        installRubyTitlePack()
 
         if (com.movtery.zalithlauncher.fastclient.FastClientModules.fpsBoostEnabled) {
             runCatching {
