@@ -38,6 +38,9 @@ import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
+import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import com.movtery.zalithlauncher.ui.components.MinecraftButton
@@ -62,6 +65,15 @@ fun MinecraftModsScreen(
     onBackClick: () -> Unit
 ) {
     val installedVersions by VersionsManager.versions.collectAsStateWithLifecycle()
+    val officialVersions by MinecraftVersions.allVersions.collectAsStateWithLifecycle()
+    val latestReleases = officialVersions
+        .filter { it.type == MinecraftVersion.Type.Release }
+        .sortedDescending()
+        .take(4)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) {
+        runCatching { MinecraftVersions.refreshVersions(force = false) }
+    }
     val categories = listOf(
         ContentCategory(
             title = "Modpacks",
@@ -234,6 +246,87 @@ fun MinecraftModsScreen(
                                     .width(84.dp)
                                     .height(32.dp)
                             )
+                        }
+                    }
+                }
+            }
+
+            if (latestReleases.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Text(
+                    text = "AVAILABLE",
+                    color = Color(0xFFAAAAAA),
+                    fontFamily = MinecraftFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    modifier = Modifier.align(Alignment.Start)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    latestReleases.forEach { official ->
+                        val id = official.version.id
+                        val alreadyInstalled = installedVersions.any { it.getVersionName() == id }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(Color(0xFF1E1E20))
+                                .border(BorderStroke(1.dp, Color(0xFF333333)), RoundedCornerShape(3.dp))
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = id,
+                                    color = Color.White,
+                                    fontFamily = MinecraftFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "Release",
+                                    color = Color(0xFFAAAAAA),
+                                    fontFamily = MinecraftFontFamily,
+                                    fontSize = 10.5.sp
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            if (alreadyInstalled) {
+                                Text(
+                                    text = "INSTALLED",
+                                    color = Color(0xFFAAAAAA),
+                                    fontFamily = MinecraftFontFamily,
+                                    fontSize = 10.5.sp
+                                )
+                            } else {
+                                MinecraftButton(
+                                    onClick = {
+                                        InstallationDownloadManager.startInstallation(
+                                            context = context,
+                                            name = id,
+                                            version = id,
+                                            loader = "Vanilla",
+                                            iconRes = R.drawable.img_old_grass_block
+                                        )
+                                    },
+                                    style = MinecraftButtonStyle.GREEN,
+                                    text = "INSTALL",
+                                    fontSize = 10.5.sp,
+                                    modifier = Modifier
+                                        .width(84.dp)
+                                        .height(32.dp)
+                                )
+                            }
                         }
                     }
                 }

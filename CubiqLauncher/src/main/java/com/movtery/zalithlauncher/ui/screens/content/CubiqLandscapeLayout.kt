@@ -51,7 +51,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import coil3.request.ImageRequest
+import java.io.File
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -386,15 +391,67 @@ private fun LandscapePlayScreen(
     onOpenMultiplayer: () -> Unit,
     onSelectTab: (bottomNav: Int, tab: Int) -> Unit
 ) {
+    val context = LocalContext.current
+    val customBgFile = remember { File(context.filesDir, "ruby_background.jpg") }
+    var bgRevision by remember { mutableIntStateOf(0) }
+    val hasCustomBg = remember(bgRevision) { customBgFile.exists() }
+    val pickBackground = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    customBgFile.outputStream().use { output -> input.copyTo(output) }
+                }
+                bgRevision++
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
-        // High-res portrait artwork centered in landscape
-        Image(
-            painter = painterResource(R.drawable.img_hero_wilderness),
-            contentDescription = "Minecraft Java Edition",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-            alignment = Alignment.Center
-        )
+        // Artwork: the user's own picture when set, otherwise the Ruby default
+        if (hasCustomBg) {
+            coil3.compose.AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(customBgFile)
+                    .memoryCacheKey("ruby_bg_$bgRevision")
+                    .build(),
+                contentDescription = "Background",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Image(
+                painter = painterResource(R.drawable.img_hero_wilderness),
+                contentDescription = "Minecraft Java Edition",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center
+            )
+        }
+
+        // Background controls, top left
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 12.dp, top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            LiquidGlassButton(
+                text = "Change Background",
+                onClick = { pickBackground.launch("image/*") },
+                modifier = Modifier.height(36.dp)
+            )
+            if (hasCustomBg) {
+                LiquidGlassButton(
+                    text = "Default",
+                    onClick = {
+                        runCatching { customBgFile.delete() }
+                        bgRevision++
+                    },
+                    modifier = Modifier.height(36.dp)
+                )
+            }
+        }
 
         // Ruby red wash over the artwork
         Box(
