@@ -166,9 +166,9 @@ fun LandscapeLauncherLayout(
         // 1. Left Vertical Navigation Sidebar
         Column(
             modifier = Modifier
-                .width(210.dp)
+                .width(250.dp)
                 .fillMaxHeight()
-                .background(Color(0xFF171819), RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp))
+                .background(Color(0xFF171819))
                 .padding(vertical = 10.dp, horizontal = 8.dp)
         ) {
             // User Header Profile Pill
@@ -465,8 +465,9 @@ private fun LandscapePlayScreen(
         RubyClientLogo(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 36.dp),
-            height = 88.dp,
+                .fillMaxWidth(0.82f)
+                .padding(top = 42.dp),
+            height = 132.dp,
             textSize = 50.sp
         )
 
@@ -638,8 +639,8 @@ private fun LandscapePlayScreen(
                         text = "PLAY",
                         fontSize = 18.sp,
                         modifier = Modifier
-                            .width(280.dp)
-                            .height(48.dp)
+                            .width(320.dp)
+                            .height(56.dp)
                     )
                 }
             }
@@ -745,14 +746,14 @@ private fun LandscapeNavButton(
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 onClick()
             }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Image(
             painter = painterResource(iconRes),
             contentDescription = label,
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(32.dp)
         )
 
         Text(
