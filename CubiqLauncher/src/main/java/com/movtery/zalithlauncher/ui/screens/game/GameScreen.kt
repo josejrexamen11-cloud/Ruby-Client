@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -845,6 +846,14 @@ fun GameScreen(
                         .padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Image(
+                        painter = painterResource(R.drawable.ruby_logo),
+                        contentDescription = "Ruby Client",
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -859,7 +868,7 @@ fun GameScreen(
                                 color = Color(0xFFFF4D5E)
                             )
                             Text(
-                                text = "Play + Mod + Explore",
+                                text = "Starting Minecraft...",
                                 fontFamily = MinecraftFontFamily,
                                 fontSize = 10.sp,
                                 color = Color(0xFFCFA7AD)
