@@ -434,19 +434,23 @@ private fun LandscapePlayScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            LiquidGlassButton(
-                text = "Change Background",
+            MinecraftButton(
                 onClick = { pickBackground.launch("image/*") },
-                modifier = Modifier.height(36.dp)
+                style = MinecraftButtonStyle.STONE,
+                text = "CHANGE BACKGROUND",
+                fontSize = 11.sp,
+                modifier = Modifier.height(32.dp)
             )
             if (hasCustomBg) {
-                LiquidGlassButton(
-                    text = "Default",
+                MinecraftButton(
                     onClick = {
                         runCatching { customBgFile.delete() }
                         bgRevision++
                     },
-                    modifier = Modifier.height(36.dp)
+                    style = MinecraftButtonStyle.STONE,
+                    text = "DEFAULT",
+                    fontSize = 11.sp,
+                    modifier = Modifier.height(32.dp)
                 )
             }
         }
@@ -669,13 +673,14 @@ private fun LandscapePlayScreen(
                     }
 
                     // Right: Textured Minecraft Green PLAY Button
-                    LiquidGlassButton(
-                        text = if (isRefreshingVersions) "..." else "PLAY",
+                    MinecraftButton(
                         onClick = {
                             com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                             onPlayClick()
                         },
-                        tint = Color(0x99E0233C),
+                        style = MinecraftButtonStyle.GREEN,
+                        isLoading = isRefreshingVersions,
+                        text = "PLAY",
                         fontSize = 18.sp,
                         modifier = Modifier
                             .width(220.dp)
@@ -704,32 +709,36 @@ private fun LandscapeTopRightActions(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LiquidGlassSwitchPill()
-
         // FILES Button
-        LiquidGlassButton(
-            text = "Files",
+        MinecraftButton(
             onClick = {
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 onOpenFiles()
             },
-            modifier = Modifier.height(36.dp)
+            style = MinecraftButtonStyle.STONE,
+            text = "FILES",
+            fontSize = 11.sp,
+            modifier = Modifier
+                .height(32.dp)
+                .widthIn(min = 64.dp)
         )
 
         // MULTIPLAYER Button
-        LiquidGlassButton(
-            text = "Multiplayer",
+        MinecraftButton(
             onClick = {
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 onOpenMultiplayer()
             },
-            modifier = Modifier.height(36.dp)
+            style = MinecraftButtonStyle.GREEN,
+            text = "MULTIPLAYER",
+            fontSize = 11.sp,
+            modifier = Modifier
+                .height(32.dp)
+                .widthIn(min = 96.dp)
         )
 
         // Orientation Toggle Button (placed at far right edge)
-        LiquidGlassIconButton(
-            painter = painterResource(R.drawable.ic_screen_rotation),
-            contentDescription = "Rotate Screen",
+        MinecraftButton(
             onClick = {
                 com.movtery.zalithlauncher.ui.sound.MinecraftSoundHelper.playClickSound()
                 val currentOrientation = activity?.resources?.configuration?.orientation
@@ -741,8 +750,18 @@ private fun LandscapeTopRightActions(
                     com.movtery.zalithlauncher.setting.AllSettings.launcherOrientationLock.save("portrait")
                 }
             },
-            modifier = Modifier.height(36.dp)
-        )
+            style = MinecraftButtonStyle.STONE,
+            modifier = Modifier
+                .height(32.dp)
+                .width(36.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_screen_rotation),
+                contentDescription = "Rotate Screen",
+                tint = Color.White,
+                modifier = Modifier.size(16.dp)
+            )
+        }
     }
 }
 
