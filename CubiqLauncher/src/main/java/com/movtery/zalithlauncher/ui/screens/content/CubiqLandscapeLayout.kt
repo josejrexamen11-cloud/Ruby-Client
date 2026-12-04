@@ -166,9 +166,9 @@ fun LandscapeLauncherLayout(
         // 1. Left Vertical Navigation Sidebar
         Column(
             modifier = Modifier
-                .width(250.dp)
+                .width(210.dp)
                 .fillMaxHeight()
-                .liquidGlass(RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp), tint = Color(0x66300812))
+                .background(Color(0xFF171819), RoundedCornerShape(topEnd = 18.dp, bottomEnd = 18.dp))
                 .padding(vertical = 10.dp, horizontal = 8.dp)
         ) {
             // User Header Profile Pill
@@ -433,7 +433,7 @@ private fun LandscapePlayScreen(
                 .fillMaxSize()
                 .background(
                     Brush.radialGradient(
-                        colors = listOf(Color(0x88E0233C), Color(0xCC4A0010))
+                        colors = listOf(Color(0x44E0233C), Color(0x884A0010))
                     )
                 )
         )
@@ -731,8 +731,8 @@ private fun LandscapeNavButton(
     onClick: () -> Unit
 ) {
     val bgModifier = when {
-        isActive -> Modifier.liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x88E0233C))
-        LiquidGlassSettings.enabled -> Modifier.liquidGlass(RoundedCornerShape(6.dp), tint = Color(0x33300812))
+        isActive -> Modifier.background(Color(0xFF183D22), RoundedCornerShape(6.dp))
+        LiquidGlassSettings.enabled -> Modifier.background(Color.Transparent)
         else -> Modifier.background(Color.Transparent)
     }
 
