@@ -41,8 +41,14 @@ import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.movtery.zalithlauncher.ui.components.MinecraftButton
 import com.movtery.zalithlauncher.ui.components.MinecraftButtonStyle
 import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
@@ -71,9 +77,25 @@ fun MinecraftModsScreen(
         .sortedDescending()
         .take(4)
     val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(Unit) {
-        runCatching { MinecraftVersions.refreshVersions(force = false) }
+    val versionScope = rememberCoroutineScope()
+    var versionsLoading by remember { mutableStateOf(false) }
+    var versionsError by remember { mutableStateOf<String?>(null) }
+    val reloadVersions: (Boolean) -> Unit = { force ->
+        versionScope.launch {
+            versionsLoading = true
+            versionsError = null
+            try {
+                MinecraftVersions.refreshVersions(force = force)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                versionsError = "Could not load versions: ${e.message ?: "unknown error"}"
+            } finally {
+                versionsLoading = false
+            }
+        }
     }
+    LaunchedEffect(Unit) { reloadVersions(false) }
     val categories = listOf(
         ContentCategory(
             title = "Modpacks",
@@ -251,20 +273,20 @@ fun MinecraftModsScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text(
+                text = "AVAILABLE",
+                color = Color(0xFFAAAAAA),
+                fontFamily = MinecraftFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp,
+                modifier = Modifier.align(Alignment.Start)
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             if (latestReleases.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = "AVAILABLE",
-                    color = Color(0xFFAAAAAA),
-                    fontFamily = MinecraftFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    modifier = Modifier.align(Alignment.Start)
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -328,6 +350,29 @@ fun MinecraftModsScreen(
                                 )
                             }
                         }
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = if (versionsLoading) "Loading versions..." else (versionsError ?: "No versions loaded yet."),
+                        color = Color(0xFFAAAAAA),
+                        fontFamily = MinecraftFontFamily,
+                        fontSize = 11.sp
+                    )
+                    if (!versionsLoading) {
+                        MinecraftButton(
+                            onClick = { reloadVersions(true) },
+                            style = MinecraftButtonStyle.STONE,
+                            text = "RETRY",
+                            fontSize = 10.5.sp,
+                            modifier = Modifier
+                                .width(100.dp)
+                                .height(32.dp)
+                        )
                     }
                 }
             }
