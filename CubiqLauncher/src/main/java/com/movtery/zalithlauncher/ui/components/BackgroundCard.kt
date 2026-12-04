@@ -61,12 +61,12 @@ fun BackgroundCard(
     Card(
         modifier = modifier,
         shape = shape,
-        colors = colors,
+        colors = if (LiquidGlassSettings.enabled) CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = colors.contentColor) else colors,
         elevation = elevation,
-        border = border,
+        border = if (LiquidGlassSettings.enabled) null else border,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
+            modifier = if (LiquidGlassSettings.enabled) Modifier.liquidGlass(shape, LiquidGlassCardTint) else Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
         )
     }
@@ -96,14 +96,14 @@ fun BackgroundCard(
     Card(
         modifier = modifier,
         shape = shape,
-        colors = colors,
+        colors = if (LiquidGlassSettings.enabled) CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = colors.contentColor) else colors,
         elevation = elevation,
-        border = border,
+        border = if (LiquidGlassSettings.enabled) null else border,
         onClick = onClick,
         enabled = enabled,
     ) {
         Column(
-            modifier = Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
+            modifier = if (LiquidGlassSettings.enabled) Modifier.liquidGlass(shape, LiquidGlassCardTint) else Modifier.backgroundGlass(blur, colors.containerColor, influencedByBackground),
             content = content
         )
     }

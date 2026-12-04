@@ -38,6 +38,10 @@ import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.ui.components.LiquidGlassCardTint
+import com.movtery.zalithlauncher.ui.components.LiquidGlassSettings
+import com.movtery.zalithlauncher.ui.components.liquidGlass
+import androidx.compose.ui.graphics.Shape
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersion
 import com.movtery.zalithlauncher.game.versioninfo.MinecraftVersions
 import androidx.compose.runtime.LaunchedEffect
@@ -160,9 +164,7 @@ fun MinecraftModsScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(Color(0xFF1E1E20))
-                    .border(BorderStroke(1.dp, Color(0xFF333333)), RoundedCornerShape(4.dp))
+                    .cardSurface(RoundedCornerShape(4.dp))
                 .padding(14.dp)
             ) {
                 Row(
@@ -233,9 +235,7 @@ fun MinecraftModsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(Color(0xFF1E1E20))
-                                .border(BorderStroke(1.dp, Color(0xFF333333)), RoundedCornerShape(3.dp))
+                                .cardSurface(RoundedCornerShape(3.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -297,9 +297,7 @@ fun MinecraftModsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(3.dp))
-                                .background(Color(0xFF1E1E20))
-                                .border(BorderStroke(1.dp, Color(0xFF333333)), RoundedCornerShape(3.dp))
+                                .cardSurface(RoundedCornerShape(3.dp))
                                 .padding(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
@@ -451,9 +449,7 @@ fun MinecraftModsScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(Color(0xFF1E1E20))
-                            .border(BorderStroke(1.dp, Color(0xFF333333)), RoundedCornerShape(3.dp))
+                            .cardSurface(RoundedCornerShape(3.dp))
                             .clickable(onClick = item.onClick)
                             .padding(12.dp)
                     ) {
@@ -535,3 +531,13 @@ fun MinecraftModsScreen(
         }
     }
 }
+
+/** Card surface for the Mods page: liquid glass when it is on, otherwise the flat dark card. */
+private fun Modifier.cardSurface(shape: Shape): Modifier =
+    if (LiquidGlassSettings.enabled) {
+        this.liquidGlass(shape, tint = LiquidGlassCardTint)
+    } else {
+        this.clip(shape)
+            .background(Color(0xFF1E1E20))
+            .border(BorderStroke(1.dp, Color(0xFF333333)), shape)
+    }

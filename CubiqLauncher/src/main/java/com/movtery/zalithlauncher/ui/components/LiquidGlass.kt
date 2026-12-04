@@ -57,6 +57,9 @@ object LiquidGlassSettings {
     }
 }
 
+/** Tint used for glass cards and panels (dark ruby, translucent). */
+val LiquidGlassCardTint = Color(0x8C1A0508)
+
 /**
  * Liquid glass surface: a translucent tint that fades toward the bottom,
  * a soft sheen across the top, and a bright rim that catches light.
