@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🟩 Ruby Client
+# 🟥 Ruby Client
 ### The Premier Minecraft: Java Edition Launcher for Android
 
 [![GitHub Release](https://img.shields.io/github/v/release/VivxKumar07/Cubiq-Launcher?style=for-the-badge&color=55FF55&logo=github)](https://github.com/VivxKumar07/Cubiq-Launcher/releases/latest)
@@ -10,9 +10,8 @@
 
 <br/>
 
-**Official Website of Cubiq Launcher :** https://cubiq.antideploy.app/
 
-**Cubiq Launcher** is a modern, high-performance, open-source **Minecraft: Java Edition launcher for Android** designed from the ground up with an authentic, pixel-accurate PC Minecraft Launcher interface built natively in **Jetpack Compose**.
+**Ruby Client** is a modern, high-performance, open-source **Minecraft: Java Edition launcher for Android** designed from the ground up with an authentic, pixel-accurate PC Minecraft Launcher interface built natively in **Jetpack Compose**.
 
 Experience seamless desktop Minecraft Java on mobile with hardware-accelerated Vulkan & OpenGL ES renderers, customizable touch controls, physical gamepad support, peer-to-peer LAN multiplayer, and one-click modding.
 
