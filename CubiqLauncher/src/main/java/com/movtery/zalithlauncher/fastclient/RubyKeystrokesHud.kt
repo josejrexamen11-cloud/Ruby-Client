@@ -1,7 +1,6 @@
 package com.movtery.zalithlauncher.fastclient
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,12 +98,6 @@ private fun RubyKeySurface(label: String, active: Boolean, width: Dp) {
         animationSpec = spring(stiffness = 700f),
         label = "ruby-key-border"
     )
-    val elevation by animateDpAsState(
-        targetValue = if (active) 2.dp else 0.dp,
-        animationSpec = spring(stiffness = 700f),
-        label = "ruby-key-depth"
-    )
-
     Box(
         modifier = Modifier
             .width(width)
