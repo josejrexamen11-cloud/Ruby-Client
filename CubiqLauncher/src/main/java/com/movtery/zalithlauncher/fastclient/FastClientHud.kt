@@ -215,7 +215,10 @@ private fun KeystrokeLayout() {
             KeyCap("S", FastClientModules.isHeld(KEY_S), KEY_SIZE)
             KeyCap("D", FastClientModules.isHeld(KEY_D), KEY_SIZE)
         }
-        KeyCap("SPACE", FastClientModules.isHeld(KEY_SPACE), KEY_SIZE * 3 + KEY_GAP * 2)
+        Row(horizontalArrangement = Arrangement.spacedBy(KEY_GAP)) {
+            KeyCap("LMB", FastClientModules.isHeld(FastClientModules.mouseCode(0)), KEY_SIZE * 1.5f + KEY_GAP * 0.5f)
+            KeyCap("RMB", FastClientModules.isHeld(FastClientModules.mouseCode(1)), KEY_SIZE * 1.5f + KEY_GAP * 0.5f)
+        }
     }
 }
 
