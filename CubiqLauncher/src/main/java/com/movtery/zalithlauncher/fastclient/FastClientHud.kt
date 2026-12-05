@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -184,7 +185,7 @@ private fun EditBar(modifier: Modifier = Modifier) {
 
 @Composable
 private fun Crosshair(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.padding(2.dp)) {
+    Canvas(modifier = modifier.size(24.dp)) {
         val cx = size.width / 2f
         val cy = size.height / 2f
         val gap = 4.dp.toPx()
