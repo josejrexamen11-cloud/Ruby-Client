@@ -42,10 +42,8 @@ fun RubyClientLogo(
         shadow = glow
     )
     val clientStyle = TextStyle(
-        brush = Brush.verticalGradient(
-            colors = listOf(Color.White, Color(0xFFFF6B7A), Color(0xFFE0233C))
-        ),
-        shadow = glow
+        color = Color.White,
+        shadow = Shadow(color = Color(0xB3FFFFFF), blurRadius = 14f)
     )
     Row(
         modifier = modifier,
