@@ -145,8 +145,18 @@ object FastClientModules {
     private var pingJob: Job? = null
     @Volatile private var serverAddress: String? = null
 
+    /** Debug counters: how many key and mouse events the game has sent to the HUD. */
+    @Volatile var keyEventCount: Long = 0L
+        private set
+    @Volatile var mouseEventCount: Long = 0L
+        private set
+
+    /** Server address the ping uses, for debugging. */
+    fun serverForDebug(): String = serverAddress ?: "none"
+
     @JvmStatic
     fun onKey(keycode: Int, isDown: Boolean) {
+        keyEventCount++
         if (isDown) {
             pressedKeys.add(keycode)
             lastDownAt[keycode] = System.currentTimeMillis()
@@ -157,6 +167,7 @@ object FastClientModules {
 
     @JvmStatic
     fun onMouse(button: Int, isDown: Boolean) {
+        mouseEventCount++
         val code = MOUSE_BASE - button
         if (isDown) {
             pressedKeys.add(code)

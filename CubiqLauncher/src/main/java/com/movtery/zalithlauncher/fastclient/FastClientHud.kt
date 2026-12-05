@@ -105,7 +105,10 @@ fun FastClientHud(modifier: Modifier = Modifier) {
                 HudItem("keystrokes", editing) { KeystrokeLayout() }
             }
             if (fps) {
-                HudItem("fps", editing) { Readout("FPS: ${CallbackBridge.getCurrentFps()}") }
+                HudItem("fps", editing) {
+                    Readout("FPS: ${CallbackBridge.getCurrentFps()}")
+                    Readout("dbg k${FastClientModules.keyEventCount} m${FastClientModules.mouseEventCount} ${FastClientModules.serverForDebug()}")
+                }
             }
             if (ping) {
                 HudItem("ping", editing) {
