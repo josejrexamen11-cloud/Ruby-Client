@@ -13,21 +13,15 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 
-/** Orbitron, heavy weight, used for the Ruby Client name. */
+/** Minecraft pixel font, used for the Ruby Client name. */
 val RubyDisplayFont = FontFamily(
-    Font(
-        resId = R.font.orbitron,
-        weight = FontWeight.Black,
-        variationSettings = FontVariation.Settings(FontVariation.weight(900))
-    )
+    Font(resId = R.font.minecraft)
 )
 
 /**
