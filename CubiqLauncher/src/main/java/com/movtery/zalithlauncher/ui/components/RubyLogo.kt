@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.movtery.zalithlauncher.R
 
-/** Minecraft pixel font, used for the Ruby Client name. */
+/** Minecraft Ten font, used for the Ruby Client name. */
 val RubyDisplayFont = FontFamily(
-    Font(resId = R.font.minecraft)
+    Font(resId = R.font.minecraft_ten)
 )
 
 /**
